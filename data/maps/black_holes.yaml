@@ -1,36 +1,62 @@
 # Pilot learning map: black holes, ages 14-18.
 # Core path (14-15): steps 1-4. Deepening (16-18): steps 5-7.
-# prereq      = hard prerequisites (define the order; must be acyclic)
-# recommended = soft prerequisites (advisory; not used for ordering)
-# placement   = one multiple-choice question used at sign-up to find the
-#               starting step; `answer` is the 0-based index of the correct
-#               option. The UI adds an "Emin değilim" option itself.
-#               [DOĞRULA: questions need expert review before the pilot]
+#
+# prereq          hard prerequisites (define the order; must be acyclic)
+# recommended     soft prerequisites (advisory; not used for ordering)
+# official        "<curriculum id>:<item code>" references into
+#                 data/curricula/*.yaml (verbatim official outcomes)
+# beyond_official what this step covers that the official programs do not;
+#                 required when `official` is empty
+# placement       one multiple-choice question used at sign-up to find the
+#                 starting step; `answer` is the 0-based index of the correct
+#                 option. The UI adds an "Emin değilim" option itself.
+#                 [DOĞRULA: questions need expert review before the pilot]
 map:
   id: black_holes
   title: Kara delikler
   audience: "14-18"
 steps:
   - id: 1
-    title: Yerçekimi ve kaçış hızı
+    title: Kütle çekimi ve kaçış hızı
     prereq: []
-    goal: "v = sqrt(2GM/R); ışığın bile kaçamaması fikrinin Newton fiziğindeki sezgisi"
+    goal: "Ağırlık ve kütle çekim alanı, yörüngeler; Dünya'nın çekiminden kurtulmak için gereken kaçış hızı ve ışığın bile kaçamayacağı bir cisim fikri"
+    official:
+      - "us-ngss:HS-PS2-4"
+      - "gb-eng-dfe-gcse-science:Physics › Forces and their interactions"
+      - "gb-eng-dfe-gcse-science:Physics › Space physics (orbits)"
+      - "gb-eng-dfe-gcse-astronomy:Orbital observation (escape velocity)"
+    beyond_official: "Kaçış hızı formülü (v = √(2GM/R)) programlarda yazılı değil; sezgiyi desteklemek için verilir."
     placement:
       question: "Bir gezegenin kütlesi aynı kalıp yarıçapı küçülürse yüzeyindeki kaçış hızı ne olur?"
       options: ["Azalır", "Artar", "Değişmez"]
       answer: 1
   - id: 2
-    title: Yıldızın ölümü ve kara deliğin doğuşu
+    title: Yıldızların yaşam süreci ve kara deliğin doğuşu
     prereq: [1]
-    goal: "Çekirdek ~3 Güneş kütlesini aşarsa kara deliğe çöker; Güneş neden kara delik olmaz"
+    goal: "Kütle çekimi ile ışınım basıncı dengesi; küçük ve büyük kütleli yıldızların yaşam süreçlerinin karşılaştırılması; beyaz cüce, süpernova, nötron yıldızı ve kara delik; Güneş neden kara deliğe dönüşmez"
+    official:
+      - "tr-meb-aub-2026:AST.2.6"
+      - "tr-meb-aub-2010:2.Ünite K12"
+      - "gb-eng-dfe-gcse-astronomy:Evolution of stars (balance)"
+      - "gb-eng-dfe-gcse-astronomy:Evolution of stars (stages)"
+      - "gb-eng-dfe-gcse-astronomy:Evolution of stars (Chandrasekhar)"
+      - "gb-eng-dfe-gcse-science:Physics › Space physics (the Sun)"
+      - "us-ngss:HS-ESS1-1"
+      - "us-ngss:HS-ESS1-3"
     placement:
       question: "Güneş, ömrünün sonunda neye dönüşecek?"
       options: ["Kara deliğe", "Nötron yıldızına", "Beyaz cüceye"]
       answer: 2
   - id: 3
-    title: Anatomi ve boyut
+    title: Kara delik kavramı
     prereq: [1, 2]
-    goal: "Olay ufku, tekillik, R = 2GM/c^2 (Güneş kütlesi başına ~3 km)"
+    goal: "Işığın bile kurtulamadığı bölge; nötron yıldızı ile kara delik arasındaki fark; olay ufku ve boyut (R = 2GM/c², Güneş kütlesi başına ~3 km)"
+    official:
+      - "tr-meb-aub-2010:2.Ünite K12"
+      - "tr-meb-aub-2010:Etkinlik Örneği 2"
+      - "tr-meb-aub-2026:AST.2.6"
+      - "gb-eng-dfe-gcse-astronomy:Evolution of stars (stages)"
+    beyond_official: "“Olay ufku” terimi ve R = 2GM/c² yarıçap hesabı incelenen programlarda geçmiyor."
     placement:
       question: "Bir kara deliğin olay ufku nedir?"
       options:
@@ -39,28 +65,43 @@ steps:
         - "Çevresindeki gaz diskinin dış kenarı"
       answer: 0
   - id: 4
-    title: Kara delikleri nasıl görürüz?
+    title: Kara delikleri nasıl gözlemleriz?
     prereq: [3]
-    goal: "Akresyon diski, yıldız yörüngeleri (2020 Nobel), EHT görüntüsü (2019)"
+    goal: "Teleskop türleri ve görünür ışık dışındaki ışınlarla (X-ışını, gama) gözlem; Samanyolu'nun merkezindeki kara delik; gök adaların merkezindeki süper kütleli kara delikler"
+    official:
+      - "tr-meb-aub-2026:AST.1.6"
+      - "tr-meb-aub-2026:AST.2.4"
+      - "gb-eng-dfe-gcse-astronomy:Orbital observation (wavebands)"
+      - "gb-eng-dfe-gcse-astronomy:Galaxies"
+    beyond_official: "2019 Event Horizon Telescope görüntüsü ve 2020 Nobel Fizik Ödülü güncel gelişmelerdir; programlarda geçmez."
     placement:
-      question: "Event Horizon Telescope 2019'da ilk kez neyin görüntüsünü yayımladı?"
+      question: "Bir kara deliği doğrudan göremesek de varlığını nasıl anlarız?"
       options:
-        - "Bir kara deliğin içinin"
-        - "Bir kütleçekim dalgasının"
-        - "Bir kara deliğin gölgesi ve çevresindeki parlak halkanın"
-      answer: 2
+        - "Kendi yaydığı ışıktan"
+        - "Çevresindeki yıldızların ve gazın davranışından"
+        - "Gökyüzünde kara bir leke olarak göründüğünden"
+      answer: 1
   - id: 5
     title: Uzay-zaman eğriliği
     prereq: [3, 4]
     level: "16-18"
+    goal: "Kütlenin uzayı eğmesi (esnek bez ve bilye modeli); ışığın bile kurtulamadığı eğrilik çukuru; zamanın göreli oluşu"
+    official:
+      - "tr-meb-aub-2010:Etkinlik Örneği 2"
+      - "tr-meb-aub-2010:2.Ünite K2"
+    beyond_official: "Genel görelilik güncel ortaöğretim programlarında (MEB 2026, İngiltere DfE, ABD NGSS) yer almıyor; bu adım yalnızca MEB'in önceki (2010) programındaki model etkinliğine dayanır."
   - id: 6
-    title: Kütleçekim dalgaları
+    title: Kütle çekim dalgaları
     prereq: [4]
     recommended: [5]
     level: "16-18"
     goal: "LIGO, GW150914, GW190521"
+    beyond_official: "İncelenen resmî öğretim programlarının hiçbirinde yer almıyor (MEB, İngiltere DfE, ABD NGSS); programların ötesinde bir zenginleştirme adımıdır."
   - id: 7
     title: Yanılgılar ve güncel gelişmeler
     prereq: [3, 4, 5, 6]
     level: "16-18"
-    goal: "'Kozmik süpürge' yanılgısı; GW250114 ve Hawking alan teoremi"
+    goal: "“Güneş kara deliğe dönüşür mü?”, “kozmik süpürge” gibi yanılgılar; GW250114 ve Hawking alan teoremi"
+    official:
+      - "tr-meb-aub-2026:AST.2.6"
+    beyond_official: "Güncel araştırma sonuçları (ör. GW250114) programlarda geçmez."

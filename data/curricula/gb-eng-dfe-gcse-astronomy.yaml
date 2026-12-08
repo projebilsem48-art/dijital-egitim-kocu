@@ -1,0 +1,39 @@
+# Verified by reading the PDF on 2026-12-08. `text` is verbatim; `tr` is our
+# own unofficial translation.
+id: gb-eng-dfe-gcse-astronomy
+short: "DfE GCSE Astronomi"
+country: GB-ENG
+country_name: İngiltere
+issuer: Department for Education (DfE)
+title: "Astronomy — GCSE subject content (December 2015)"
+year: 2015
+url: "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/510690/Astronomy-GCSE-subject-content.pdf"
+retrieved: 2026-12-08
+status: current
+license: "© Crown copyright 2015 — Open Government Licence v3.0"
+language: en
+items:
+  - code: "Evolution of stars (balance)"
+    text: "gravity – radiation pressure balance within stars"
+    tr: "Yıldızların içinde kütle çekimi ile ışınım basıncı arasındaki denge."
+    page: 10
+  - code: "Evolution of stars (stages)"
+    text: "principal stages of stellar evolution – nebula, main sequence star, red giant, white dwarf, black dwarf, planetary nebula, supernova, neutron star and black hole"
+    tr: "Yıldız evriminin ana aşamaları: bulutsu, anakol yıldızı, kırmızı dev, beyaz cüce, kara cüce, gezegenimsi bulutsu, süpernova, nötron yıldızı ve kara delik."
+    page: 11
+  - code: "Evolution of stars (Chandrasekhar)"
+    text: "Chandrasekhar limit"
+    tr: "Chandrasekhar sınırı."
+    page: 11
+  - code: "Galaxies"
+    text: "links to supermassive black holes"
+    tr: "(Aktif gök adaların) süper kütleli kara deliklerle bağlantısı."
+    page: 12
+  - code: "Orbital observation (wavebands)"
+    text: "ultraviolet, x-ray and gamma ray astronomy"
+    tr: "Morötesi, X-ışını ve gama ışını astronomisi."
+    page: 13
+  - code: "Orbital observation (escape velocity)"
+    text: "escaping the Earth’s gravity including escape velocity and rocket technology"
+    tr: "Kaçış hızı ve roket teknolojisi dâhil, Dünya'nın kütle çekiminden kurtulma."
+    page: 13

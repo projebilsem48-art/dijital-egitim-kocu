@@ -1,0 +1,29 @@
+# Verified by reading nextgenscience.org on 2026-12-08. `text` is verbatim;
+# `tr` is our own unofficial translation. NGSS are state-adopted standards
+# (not a federal curriculum).
+id: us-ngss
+short: "NGSS Lise"
+country: US
+country_name: ABD
+issuer: "Next Generation Science Standards (eyaletlerin benimsediği standartlar)"
+title: "Next Generation Science Standards — High School (HS)"
+year: 2013
+url: "https://www.nextgenscience.org/"
+retrieved: 2026-12-08
+status: current
+license: "NGSS telif ve marka koşullarına tabi (nextgenscience.org › NGSS Trademarks and Copyright) [DOĞRULA]. Yalnızca kısa alıntı ve bağlantı."
+language: en
+items:
+  - code: HS-PS2-4
+    text: "Use mathematical representations of Newton’s Law of Gravitation and Coulomb’s Law to describe and predict the gravitational and electrostatic forces between objects."
+    tr: "Newton'un kütle çekim yasası ve Coulomb yasasının matematiksel gösterimlerini kullanarak cisimler arasındaki kütle çekim ve elektrostatik kuvvetleri betimle ve öngör."
+    url: "https://www.nextgenscience.org/pe/hs-ps2-4-motion-and-stability-forces-and-interactions"
+  - code: HS-ESS1-1
+    text: "Develop a model based on evidence to illustrate the life span of the sun and the role of nuclear fusion in the sun’s core to release energy that eventually reaches Earth in the form of radiation."
+    tr: "Güneş'in ömrünü ve çekirdeğindeki nükleer füzyonun, sonunda Dünya'ya ışınım olarak ulaşan enerjiyi açığa çıkarmadaki rolünü gösteren kanıta dayalı bir model geliştir."
+    url: "https://www.nextgenscience.org/pe/hs-ess1-1-earths-place-universe"
+  - code: HS-ESS1-3
+    text: "Communicate scientific ideas about the way stars, over their life cycle, produce elements."
+    excerpt: "Heavier elements are produced when certain massive stars achieve a supernova stage and explode."
+    tr: "Yıldızların yaşam döngüleri boyunca element üretme biçimine ilişkin bilimsel fikirleri aktar. (Daha ağır elementler, bazı büyük kütleli yıldızlar süpernova aşamasına ulaşıp patladığında oluşur.)"
+    url: "https://www.nextgenscience.org/pe/hs-ess1-3-earths-place-universe"

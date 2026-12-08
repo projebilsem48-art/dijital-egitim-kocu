@@ -4,12 +4,14 @@ Output (``_site/`` by default)::
 
     index.html        learning map + step cards (+ personal progress via JS)
     kayit.html        sign-up / profile page (data stays in localStorage)
+    kaynaklar.html    official curriculum documents the map is based on
     assets/style.css
     assets/app.js
     .nojekyll
 
-Only relative links and no third-party resources, so the site works under any
-Pages sub-path and sends nothing off the device. User-facing text is Turkish.
+Only relative links and no third-party resources (the only external links are
+to official curriculum documents), so the site works under any Pages sub-path
+and sends nothing off the device. User-facing text is Turkish.
 """
 
 from __future__ import annotations
@@ -20,7 +22,10 @@ from html import escape
 from importlib.resources import files
 from pathlib import Path
 
+from koc.curricula import Curriculum, load_curricula, resolve, validate_official
 from koc.maps import LearningMap, Step, topological_order
+
+Curricula = dict[str, Curriculum]
 
 ASSETS = ("style.css", "app.js")
 
@@ -207,7 +212,8 @@ def map_json(lmap: LearningMap) -> str:
 
 
 def _layout(lmap: LearningMap, *, page: str, title: str, description: str, body: str) -> str:
-    nav = {"home": ("index.html", "Harita"), "register": ("kayit.html", "Kaydol")}
+    nav = {"home": ("index.html", "Harita"), "sources": ("kaynaklar.html", "Kaynaklar"),
+           "register": ("kayit.html", "Kaydol")}
     links = []
     for key, (href, label) in nav.items():
         cur = ' aria-current="page"' if key == page else ""
@@ -234,7 +240,8 @@ def _layout(lmap: LearningMap, *, page: str, title: str, description: str, body:
 </main>
 <footer class="site"><div class="wrap">
 <p>Pilot sürüm · Profilin ve ilerlemen yalnızca bu cihazdaki tarayıcında saklanır.</p>
-<p>Harita <code>{source}</code> dosyasından üretilmiştir.</p>
+<p>Öğrenme iskelesi resmî öğretim programlarına dayanır: <a href="kaynaklar.html">kaynaklar</a>.
+Harita <code>{source}</code> dosyasından üretilmiştir.</p>
 </div></footer>
 <script type="application/json" id="map-data">{map_json(lmap)}</script>
 <script src="assets/app.js" defer></script>
@@ -250,7 +257,41 @@ def _refs(ids: tuple[int, ...]) -> str:
     return ", ".join(f'<a href="#adim-{i}">{i}</a>' for i in ids)
 
 
-def _step_card(step: Step) -> str:
+EXT = 'target="_blank" rel="noopener noreferrer"'
+
+
+def _official_block(step: Step, curricula: Curricula) -> str:
+    refs = [resolve(r, curricula) for r in step.official]
+    beyond = (f'<p class="beyond"><strong>Programların ötesinde:</strong> '
+              f'{escape(step.beyond_official)}</p>' if step.beyond_official else "")
+    if not refs:
+        return (f'<div class="official none"><p class="official-sum">'
+                f'Resmî öğretim programlarında karşılığı yok</p>{beyond}</div>')
+    countries = []
+    for cur, _ in refs:
+        if cur.country_name not in countries:
+            countries.append(cur.country_name)
+    items = []
+    for cur, it in refs:
+        old = ' <span class="chip old">önceki program</span>' if cur.status == "superseded" else ""
+        excerpt = f'<p class="excerpt">… {escape(it.excerpt)}</p>' if it.excerpt else ""
+        tr = (f'<p class="tr"><span>Çeviri (resmî değil):</span> {escape(it.tr)}</p>'
+              if it.tr else "")
+        page = f", s. {it.page}" if it.page else ""
+        items.append(
+            f'<li><span class="cc">{escape(cur.country)}</span><div>'
+            f'<a href="{escape(cur.item_url(it))}" {EXT}>{escape(cur.short)} · '
+            f'<strong>{escape(it.code)}</strong>{page}</a>{old}'
+            f'<q lang="{escape(cur.language)}">{escape(it.text)}</q>{excerpt}{tr}</div></li>'
+        )
+    return (
+        f'<details class="official"><summary class="official-sum">Resmî program karşılığı: '
+        f'{escape(", ".join(countries))} · {len(refs)} madde</summary>'
+        f'<ul>{"".join(items)}</ul></details>{beyond}'
+    )
+
+
+def _step_card(step: Step, curricula: Curricula) -> str:
     adv = " adv" if step.level else ""
     level = step.level or "14-18"
     goal = (f'<p class="goal">{escape(step.goal)}</p>' if step.goal
@@ -266,6 +307,7 @@ def _step_card(step: Step) -> str:
         f'<span class="chip{adv}">{escape(level)} yaş</span>'
         f'<span class="chip next" data-next-chip="{step.id}" hidden>Sıradaki adımın</span></h3>'
         f"{goal}<p class=\"meta\">{' · '.join(meta)}</p>"
+        f"{_official_block(step, curricula)}"
         f"</div>"
         f'<button type="button" class="done-toggle" data-toggle="{step.id}" '
         f'aria-pressed="false" hidden>Tamamladım</button>'
@@ -273,9 +315,10 @@ def _step_card(step: Step) -> str:
     )
 
 
-def render_home(lmap: LearningMap) -> str:
+def render_home(lmap: LearningMap, curricula: Curricula) -> str:
+    validate_official(lmap, curricula)
     order = topological_order(lmap)
-    cards = "\n".join(_step_card(lmap.step(sid)) for sid in order)
+    cards = "\n".join(_step_card(lmap.step(sid), curricula) for sid in order)
     audience = f"{escape(lmap.audience)} yaş" if lmap.audience else ""
     body = f"""
 <section class="hero">
@@ -320,7 +363,8 @@ Her adım bir öncekinin üzerine kurulur.</p>
 
 <section class="block" id="adimlar" aria-labelledby="adimlar-h">
 <h2 id="adimlar-h">Adımlar</h2>
-<p class="sub">Önerilen çalışma sırası. Şemada yalnızca doğrudan önkoşullar var; tümü kartlarda yazar.</p>
+<p class="sub">Önerilen çalışma sırası. Şemada yalnızca doğrudan önkoşullar var; tümü kartlarda yazar.
+Her adımın hangi resmî öğretim programı maddesine dayandığını kartında görebilirsin.</p>
 <ol class="steps">
 {cards}
 </ol>
@@ -455,11 +499,80 @@ Bilmiyorsan “Emin değilim”i seç.</p>
     )
 
 
+# --- sources page --------------------------------------------------------------
+
+
+def render_sources(lmap: LearningMap, curricula: Curricula) -> str:
+    validate_official(lmap, curricula)
+    used: dict[str, list[int]] = {}
+    for sid in topological_order(lmap):
+        for ref in lmap.step(sid).official:
+            used.setdefault(ref, []).append(sid)
+
+    docs = []
+    for cur in sorted(curricula.values(), key=lambda c: (c.country != "TR", c.country, -c.year)):
+        rows = []
+        for it in cur.items:
+            steps = used.get(f"{cur.id}:{it.code}", [])
+            step_links = ", ".join(f'<a href="index.html#adim-{i}">{i}</a>' for i in steps) or "—"
+            tr = (f'<p class="tr"><span>Çeviri (resmî değil):</span> {escape(it.tr)}</p>'
+                  if it.tr else "")
+            page = f"s. {it.page}" if it.page else "bağlantı"
+            rows.append(
+                f'<li><div><a href="{escape(cur.item_url(it))}" {EXT}><strong>{escape(it.code)}</strong>'
+                f' · {page}</a><q lang="{escape(cur.language)}">{escape(it.text)}</q>{tr}</div>'
+                f'<span class="used">Adım: {step_links}</span></li>'
+            )
+        status = ('<span class="chip">yürürlükte</span>' if cur.status == "current"
+                  else '<span class="chip old">önceki program</span>')
+        docs.append(
+            f'<article class="card doc"><p class="eyebrow">{escape(cur.country_name)} · {cur.year}</p>'
+            f'<h2>{escape(cur.title)} {status}</h2>'
+            f'<dl class="doc-meta"><dt>Yayımlayan</dt><dd>{escape(cur.issuer)}</dd>'
+            f'<dt>Belge</dt><dd><a href="{escape(cur.url)}" {EXT}>{escape(cur.url)}</a></dd>'
+            f'<dt>Erişim</dt><dd>{escape(cur.retrieved)}</dd>'
+            f'<dt>Lisans</dt><dd>{escape(cur.license)}</dd></dl>'
+            f'<ul class="items">{"".join(rows)}</ul></article>'
+        )
+
+    beyond = "".join(
+        f'<li><a href="index.html#adim-{s.id}">Adım {s.id}: {escape(s.title)}</a> — '
+        f'{escape(s.beyond_official)}</li>'
+        for s in (lmap.step(i) for i in topological_order(lmap)) if s.beyond_official
+    )
+    countries = sorted({c.country_name for c in curricula.values()})
+    body = f"""
+<div class="page-head">
+<p class="eyebrow">Kaynaklar</p>
+<h1>Resmî öğretim programları</h1>
+<p class="lead">Öğrenme iskelesindeki adımlar, aşağıdaki resmî öğretim programlarındaki
+kazanımlara dayanır ({escape(", ".join(countries))}).</p>
+</div>
+<div class="notice">{LOCK_ICON}<span>Maddeler belgelerden <strong>birebir</strong> alınmıştır ve sayfa
+numarasıyla belgeye bağlanır. İngilizce maddelerin Türkçeleri bizim çevirimizdir, <strong>resmî
+değildir</strong>. Belgeler yalnızca alıntılanır ve bağlantıyla gösterilir, kopyalanmaz.</span></div>
+{"".join(docs)}
+<section class="card doc">
+<h2>Resmî programların ötesindeki kısımlar</h2>
+<p class="sub">Aşağıdaki konular incelenen programlarda geçmiyor; zenginleştirme olarak sunulur.</p>
+<ul class="beyond-list">{beyond}</ul>
+</section>
+"""
+    return _layout(
+        lmap, page="sources",
+        title="Kaynaklar — resmî öğretim programları",
+        description="Öğrenme haritasının dayandığı resmî öğretim programları ve kazanımlar.",
+        body=body,
+    )
+
+
 # --- build -------------------------------------------------------------------
 
 
-def build_site(lmap: LearningMap, out_dir: Path) -> Path:
+def build_site(lmap: LearningMap, out_dir: Path, curricula: Curricula | None = None) -> Path:
     """Write the site into ``out_dir``; returns the path of ``index.html``."""
+    curricula = load_curricula() if curricula is None else curricula
+    validate_official(lmap, curricula)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "assets").mkdir(exist_ok=True)
     web = files("koc") / "web"
@@ -467,7 +580,8 @@ def build_site(lmap: LearningMap, out_dir: Path) -> Path:
         (out_dir / "assets" / name).write_text(
             (web / name).read_text(encoding="utf-8"), encoding="utf-8")
     index = out_dir / "index.html"
-    index.write_text(render_home(lmap), encoding="utf-8")
+    index.write_text(render_home(lmap, curricula), encoding="utf-8")
+    (out_dir / "kaynaklar.html").write_text(render_sources(lmap, curricula), encoding="utf-8")
     (out_dir / "kayit.html").write_text(render_register(lmap), encoding="utf-8")
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     return index

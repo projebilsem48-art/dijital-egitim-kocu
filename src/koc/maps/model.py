@@ -30,6 +30,10 @@ class Step:
     goal: str | None = None
     level: str | None = None
     placement: Placement | None = None
+    # "<curriculum id>:<item code>" references, see koc.curricula
+    official: tuple[str, ...] = ()
+    # Why this step goes beyond (or past) the official programs, if it does.
+    beyond_official: str | None = None
 
 
 @dataclass(frozen=True)
@@ -61,6 +65,14 @@ def _int_list(value: Any, where: str) -> tuple[int, ...]:
     return tuple(value)
 
 
+def _str_list(value: Any, where: str) -> tuple[str, ...]:
+    if value is None:
+        return ()
+    if not isinstance(value, list) or not all(isinstance(v, str) and v for v in value):
+        raise MapFormatError(f"{where}: expected a list of strings")
+    return tuple(value)
+
+
 def _parse_placement(raw: Any, sid: int) -> Placement | None:
     if raw is None:
         return None
@@ -89,6 +101,9 @@ def _parse_step(raw: Any, index: int) -> Step:
     if not isinstance(title, str) or not title.strip():
         raise MapFormatError(f"step {sid}: 'title' is required")
     level = raw.get("level")
+    beyond = raw.get("beyond_official")
+    if beyond is not None and (not isinstance(beyond, str) or not beyond.strip()):
+        raise MapFormatError(f"step {sid}.beyond_official: expected a non-empty string")
     return Step(
         id=sid,
         title=title,
@@ -97,6 +112,8 @@ def _parse_step(raw: Any, index: int) -> Step:
         goal=raw.get("goal"),
         level=str(level) if level is not None else None,
         placement=_parse_placement(raw.get("placement"), sid),
+        official=_str_list(raw.get("official"), f"step {sid}.official"),
+        beyond_official=beyond,
     )
 
 

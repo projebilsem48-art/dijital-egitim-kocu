@@ -1,0 +1,27 @@
+# Verified by reading the PDF on 2026-12-08. `text` and `excerpt` are verbatim.
+# Earlier program, superseded by tr-meb-aub-2026; kept because it states the
+# black-hole outcome explicitly and gives the curved-space model activity.
+id: tr-meb-aub-2010
+short: "MEB Astronomi ve Uzay Bilimleri (2010)"
+country: TR
+country_name: Türkiye
+issuer: T.C. Millî Eğitim Bakanlığı, Ortaöğretim Genel Müdürlüğü
+title: "Ortaöğretim Astronomi ve Uzay Bilimleri Dersi Öğretim Programı"
+year: 2010
+url: "https://mufredat.meb.gov.tr/Dosyalar/2019930143054113-Astronomi%20ve%20Uzay%20Bilimleri%20Program%C4%B1%20PDF.pdf"
+retrieved: 2026-12-08
+status: superseded
+license: "Kamu belgesi; yeniden kullanım lisansı belgede belirtilmemiş [DOĞRULA]. Yalnızca kısa alıntı ve bağlantı."
+language: tr
+items:
+  - code: "2.Ünite K2"
+    text: "Astronomik gözlemlerden yararlanarak zamanın göreli olduğunu açıklar."
+    page: 29
+  - code: "2.Ünite K12"
+    text: "Kara delik kavramını açıklar."
+    excerpt: "[!] Büyük ve küçük kütleli yıldızların evrimlerinin son aşamaları belirtilir. [!] Nötron yıldızı ve kara delik kavramları kısaca açıklanır."
+    page: 36
+  - code: "Etkinlik Örneği 2"
+    text: "Kara delik kavramını açıklar. (Esnek bez ve sünger ile iki boyutlu uzayın eğrilmesi modeli)"
+    excerpt: "Sünger üzerine büyüklük ve ağırlıkları farklı olan çeşitli cisimler konularak iki boyutlu uzayın nasıl eğrildiği gözlenir. … Işığın bile kurtulamayacağı eğrilik çukuru olabilir mi?"
+    page: 15

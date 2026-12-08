@@ -5,7 +5,7 @@ def test_order_prints_steps(capsys):
     assert main(["order", "--map", "black_holes"]) == 0
     out = capsys.readouterr().out
     assert "Kara delikler" in out
-    assert "Adım 1: Yerçekimi ve kaçış hızı" in out
+    assert "Adım 1: Kütle çekimi ve kaçış hızı" in out
     assert out.index("Adım 4:") < out.index("Adım 5:")
 
 

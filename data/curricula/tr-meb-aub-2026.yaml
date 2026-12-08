@@ -1,0 +1,25 @@
+# Verified by reading the PDF on 2026-12-08. `text` and `excerpt` are verbatim.
+id: tr-meb-aub-2026
+short: "MEB Astronomi ve Uzay Bilimleri (2026)"
+country: TR
+country_name: Türkiye
+issuer: T.C. Millî Eğitim Bakanlığı
+title: "Ortaöğretim Astronomi ve Uzay Bilimleri Dersi Öğretim Programı (9, 10, 11 ve 12. Sınıflar) — Türkiye Yüzyılı Maarif Modeli"
+year: 2026
+url: "https://mufredat.meb.gov.tr/Dosyalar/2026625152452315-astronomiuzay.pdf"
+retrieved: 2026-12-08
+status: current
+license: "Kamu belgesi; yeniden kullanım lisansı belgede belirtilmemiş [DOĞRULA]. Yalnızca kısa alıntı ve bağlantı."
+language: tr
+items:
+  - code: AST.1.6
+    text: "Teleskopları sınıflandırabilme"
+    page: 12
+  - code: AST.2.4
+    text: "Samanyolu gök adasının yapısını bir model oluşturarak yorumlayabilme"
+    excerpt: "Samanyolu gök adasının farklı yapılarına (sarmal kollar, merkezdeki kara delik, şişkin bölge vb.) yer vermeleri istenir"
+    page: 19
+  - code: AST.2.6
+    text: "Yıldızların yaşam süreci hakkında tümevarımsal akıl yürütebilme"
+    excerpt: "“Güneş, yaşamının sonunda kara deliğe dönüşebilir mi? Neden?” … süpernova, kara delik, nötron yıldızı ve beyaz cüce gibi kavramları açıklamak için bazı kanıtlar sunmaları sağlanır."
+    page: 19

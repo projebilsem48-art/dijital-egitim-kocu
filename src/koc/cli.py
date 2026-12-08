@@ -44,11 +44,15 @@ def _cmd_order(args: argparse.Namespace) -> int:
 
 
 def _cmd_site(args: argparse.Namespace) -> int:
+    from koc.curricula import CurriculumFormatError
     from koc.site import build_site
 
     try:
         lmap = load_map(args.map, maps_dir=args.maps_dir)
         index = build_site(lmap, args.out)
+    except CurriculumFormatError as e:
+        print(f"Hata: öğretim programı dosyası geçersiz: {e}", file=sys.stderr)
+        return 1
     except FileNotFoundError as e:
         print(f"Hata: harita dosyası bulunamadı: {e.filename}", file=sys.stderr)
         return 2

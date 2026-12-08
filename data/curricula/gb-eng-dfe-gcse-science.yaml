@@ -1,0 +1,27 @@
+# Verified by reading the PDF on 2026-12-08. `text` is verbatim; `tr` is our
+# own unofficial translation.
+id: gb-eng-dfe-gcse-science
+short: "DfE GCSE Fen Bilimleri (Fizik)"
+country: GB-ENG
+country_name: İngiltere
+issuer: Department for Education (DfE)
+title: "Biology, Chemistry and Physics — GCSE subject content (June 2015, updated May 2019)"
+year: 2015
+url: "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/800342/GCSE_single_science_updated_May_2019.pdf"
+retrieved: 2026-12-08
+status: current
+license: "© Crown copyright 2015 — Open Government Licence v3.0"
+language: en
+items:
+  - code: "Physics › Forces and their interactions"
+    text: "define weight, describe how it is measured and describe the relationship between the weight of that body and the gravitational field strength"
+    tr: "Ağırlığı tanımla, nasıl ölçüldüğünü ve cismin ağırlığı ile kütle çekim alan şiddeti arasındaki ilişkiyi açıkla."
+    page: 35
+  - code: "Physics › Space physics (orbits)"
+    text: "explain for circular orbits how the force of gravity can lead to changing velocity of a planet but unchanged speed, and explain how, for a stable orbit, the radius must change if this speed changes (qualitative only)"
+    tr: "Çembersel yörüngelerde kütle çekim kuvvetinin gezegenin hızının büyüklüğünü değil yönünü nasıl değiştirdiğini ve kararlı bir yörüngede hız değişirse yarıçapın da değişmesi gerektiğini açıkla (yalnızca nitel)."
+    page: 45
+  - code: "Physics › Space physics (the Sun)"
+    text: "recall that our sun was formed from dust and gas drawn together by gravity and explain how this caused fusion reactions, leading to equilibrium between gravitational collapse and expansion due to the fusion energy."
+    tr: "Güneş'in kütle çekimiyle bir araya gelen toz ve gazdan oluştuğunu; bunun füzyonu başlattığını ve kütle çekimsel çöküş ile füzyon enerjisinin yol açtığı genleşme arasında denge kurulduğunu açıkla."
+    page: 45
