@@ -1,0 +1,473 @@
+"""Static site generator for GitHub Pages.
+
+Output (``_site/`` by default)::
+
+    index.html        learning map + step cards (+ personal progress via JS)
+    kayit.html        sign-up / profile page (data stays in localStorage)
+    assets/style.css
+    assets/app.js
+    .nojekyll
+
+Only relative links and no third-party resources, so the site works under any
+Pages sub-path and sends nothing off the device. User-facing text is Turkish.
+"""
+
+from __future__ import annotations
+
+import json
+import textwrap
+from html import escape
+from importlib.resources import files
+from pathlib import Path
+
+from koc.maps import LearningMap, Step, topological_order
+
+ASSETS = ("style.css", "app.js")
+
+# --- graph helpers ---------------------------------------------------------
+
+
+def depths(lmap: LearningMap) -> dict[int, int]:
+    """Longest-path depth of each step (0 for steps without prereqs)."""
+    depth: dict[int, int] = {}
+    for sid in topological_order(lmap):
+        prereq = lmap.step(sid).prereq
+        depth[sid] = 1 + max((depth[p] for p in prereq), default=-1)
+    return depth
+
+
+def _ancestors(lmap: LearningMap) -> dict[int, set[int]]:
+    anc: dict[int, set[int]] = {}
+    for sid in topological_order(lmap):
+        acc: set[int] = set()
+        for p in lmap.step(sid).prereq:
+            acc |= {p} | anc[p]
+        anc[sid] = acc
+    return anc
+
+
+def reduced_edges(lmap: LearningMap) -> list[tuple[int, int]]:
+    """Transitive reduction of the prereq graph as (prereq, step) pairs.
+
+    An edge p -> s is dropped when p is already an ancestor of another prereq
+    of s; the diagram stays readable and the full list is shown on each card.
+    """
+    anc = _ancestors(lmap)
+    edges = []
+    for s in lmap.steps:
+        for p in s.prereq:
+            if not any(p in anc[q] for q in s.prereq if q != p):
+                edges.append((p, s.id))
+    return sorted(edges)
+
+
+# --- SVG -------------------------------------------------------------------
+
+NODE_W, NODE_H = 236, 58
+GAP_X, GAP_Y = 28, 42
+PAD = 16
+WRAP = 27  # characters per title line inside a node
+
+
+def _node_label(step: Step) -> list[str]:
+    lines = textwrap.wrap(step.title, WRAP) or [""]
+    if len(lines) > 2:
+        lines = [lines[0], textwrap.shorten(" ".join(lines[1:]), WRAP, placeholder="…")]
+    return lines
+
+
+def render_svg(lmap: LearningMap) -> str:
+    depth = depths(lmap)
+    layers: dict[int, list[int]] = {}
+    for sid in topological_order(lmap):
+        layers.setdefault(depth[sid], []).append(sid)
+    widest = max(len(v) for v in layers.values())
+    width = PAD * 2 + widest * NODE_W + (widest - 1) * GAP_X
+    height = PAD * 2 + len(layers) * NODE_H + (len(layers) - 1) * GAP_Y
+
+    pos: dict[int, tuple[float, float]] = {}
+    for d, ids in layers.items():
+        row_w = len(ids) * NODE_W + (len(ids) - 1) * GAP_X
+        x0 = (width - row_w) / 2
+        for i, sid in enumerate(ids):
+            pos[sid] = (x0 + i * (NODE_W + GAP_X), PAD + d * (NODE_H + GAP_Y))
+
+    out = [
+        f'<svg class="graph" viewBox="0 0 {width:.0f} {height:.0f}" '
+        f'role="img" aria-labelledby="graph-title">',
+        f'<title id="graph-title">{escape(lmap.title)} önkoşul grafı</title>',
+        '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" '
+        'markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+        '<path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs>',
+    ]
+
+    def edge(p: int, s: int, cls: str) -> str:
+        px, py = pos[p]
+        sx, sy = pos[s]
+        if depth[p] == depth[s]:  # same row (soft edge): side to side
+            left_to_right = px < sx
+            x1 = px + (NODE_W if left_to_right else 0)
+            x2 = sx + (0 if left_to_right else NODE_W)
+            y = py + NODE_H / 2
+            return f'<path class="{cls}" d="M{x1:.1f},{y:.1f} L{x2:.1f},{y:.1f}"/>'
+        x1, y1 = px + NODE_W / 2, py + NODE_H
+        x2, y2 = sx + NODE_W / 2, sy
+        my = (y1 + y2) / 2
+        return (f'<path class="{cls}" d="M{x1:.1f},{y1:.1f} C{x1:.1f},{my:.1f} '
+                f'{x2:.1f},{my:.1f} {x2:.1f},{y2:.1f}"/>')
+
+    for p, s in reduced_edges(lmap):
+        out.append(edge(p, s, "edge"))
+    for s in lmap.steps:
+        for r in s.recommended:
+            out.append(edge(r, s.id, "edge soft"))
+
+    for sid, (x, y) in pos.items():
+        step = lmap.step(sid)
+        cls = "node adv" if step.level else "node"
+        lines = _node_label(step)
+        first_y = y + NODE_H / 2 - (len(lines) - 1) * 9 + 5
+        tspans = "".join(
+            f'<tspan x="{x + 44:.1f}" y="{first_y + i * 18:.1f}">{escape(t)}</tspan>'
+            for i, t in enumerate(lines)
+        )
+        out.append(
+            f'<a href="#adim-{sid}" class="{cls}" data-step="{sid}">'
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{NODE_W}" height="{NODE_H}" rx="10"/>'
+            f'<circle cx="{x + 22:.1f}" cy="{y + NODE_H / 2:.1f}" r="13"/>'
+            f'<text class="num" x="{x + 22:.1f}" y="{y + NODE_H / 2 + 5:.1f}">{sid}</text>'
+            f'<text class="label">{tspans}</text></a>'
+        )
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+def _black_hole_svg(*, size_class: str = "", hero: bool = False) -> str:
+    """Stylised black hole: dark core, photon ring, tilted accretion disk.
+
+    Gradient ids differ per use so the logo and hero can share a page.
+    """
+    p = "h" if hero else "l"
+    glow = (f'<circle cx="100" cy="100" r="92" fill="url(#{p}glow)"/>' if hero else "")
+    return (
+        f'<svg viewBox="0 0 200 200" aria-hidden="true" class="{size_class}">'
+        "<defs>"
+        f'<radialGradient id="{p}glow"><stop offset="35%" stop-color="#ff9a3c" stop-opacity=".35"/>'
+        '<stop offset="100%" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>'
+        f'<linearGradient id="{p}disk" x1="0" x2="1">'
+        '<stop offset="0" stop-color="#b79dff"/><stop offset=".45" stop-color="#ff9a3c"/>'
+        '<stop offset=".7" stop-color="#ffd59a"/><stop offset="1" stop-color="#ff7a2f"/>'
+        "</linearGradient></defs>"
+        f"{glow}"
+        '<g transform="rotate(-14 100 100)">'
+        f'<ellipse cx="100" cy="100" rx="88" ry="22" fill="none" stroke="url(#{p}disk)" '
+        'stroke-width="9" opacity=".55"/>'
+        '<circle cx="100" cy="100" r="44" fill="#000"/>'
+        '<circle cx="100" cy="100" r="47" fill="none" stroke="#ffd59a" stroke-width="3" opacity=".9"/>'
+        f'<path d="M12,100 A88,22 0 0 0 188,100" fill="none" stroke="url(#{p}disk)" '
+        'stroke-width="11" stroke-linecap="round"/>'
+        "</g></svg>"
+    )
+
+
+LOCK_ICON = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+)
+ALERT_ICON = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>'
+)
+
+
+# --- shared layout ---------------------------------------------------------
+
+
+def map_json(lmap: LearningMap) -> str:
+    """Map data for app.js, safe to embed inside a <script> element."""
+    data = {
+        "id": lmap.id,
+        "order": topological_order(lmap),
+        "steps": [
+            {
+                "id": s.id,
+                "title": s.title,
+                "level": s.level,
+                "placement": (
+                    {"answer": s.placement.answer} if s.placement else None
+                ),
+            }
+            for s in lmap.steps
+        ],
+    }
+    raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    return raw.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
+def _layout(lmap: LearningMap, *, page: str, title: str, description: str, body: str) -> str:
+    nav = {"home": ("index.html", "Harita"), "register": ("kayit.html", "Kaydol")}
+    links = []
+    for key, (href, label) in nav.items():
+        cur = ' aria-current="page"' if key == page else ""
+        extra = " data-nav-profile" if key == "register" else ""
+        links.append(f'<a href="{href}"{cur}{extra}>{label}</a>')
+    source = escape(lmap.source.name) if lmap.source else f"{escape(lmap.id)}.yaml"
+    return f"""<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(title)}</title>
+<meta name="description" content="{escape(description)}">
+<meta name="theme-color" content="#0b0d1a">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="{page}">
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html">{_black_hole_svg()}<span>Eğitim Koçu</span></a>
+<nav aria-label="Ana menü">{"".join(links)}</nav>
+</div></header>
+<main class="wrap">
+{body}
+</main>
+<footer class="site"><div class="wrap">
+<p>Pilot sürüm · Profilin ve ilerlemen yalnızca bu cihazdaki tarayıcında saklanır.</p>
+<p>Harita <code>{source}</code> dosyasından üretilmiştir.</p>
+</div></footer>
+<script type="application/json" id="map-data">{map_json(lmap)}</script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
+"""
+
+
+# --- home page ---------------------------------------------------------------
+
+
+def _refs(ids: tuple[int, ...]) -> str:
+    return ", ".join(f'<a href="#adim-{i}">{i}</a>' for i in ids)
+
+
+def _step_card(step: Step) -> str:
+    adv = " adv" if step.level else ""
+    level = step.level or "14-18"
+    goal = (f'<p class="goal">{escape(step.goal)}</p>' if step.goal
+            else '<p class="goal none">Hedef henüz yazılmadı.</p>')
+    meta = [f"Önkoşul: {_refs(step.prereq)}" if step.prereq else "Önkoşul yok"]
+    if step.recommended:
+        meta.append(f"Önce şunu çalışman önerilir: {_refs(step.recommended)}")
+    return (
+        f'<li class="step{adv}" id="adim-{step.id}" data-step="{step.id}">'
+        f'<div class="step-num" aria-hidden="true">{step.id}</div>'
+        f"<div>"
+        f'<h3><span class="visually-hidden">Adım {step.id}: </span>{escape(step.title)} '
+        f'<span class="chip{adv}">{escape(level)} yaş</span>'
+        f'<span class="chip next" data-next-chip="{step.id}" hidden>Sıradaki adımın</span></h3>'
+        f"{goal}<p class=\"meta\">{' · '.join(meta)}</p>"
+        f"</div>"
+        f'<button type="button" class="done-toggle" data-toggle="{step.id}" '
+        f'aria-pressed="false" hidden>Tamamladım</button>'
+        f"</li>"
+    )
+
+
+def render_home(lmap: LearningMap) -> str:
+    order = topological_order(lmap)
+    cards = "\n".join(_step_card(lmap.step(sid)) for sid in order)
+    audience = f"{escape(lmap.audience)} yaş" if lmap.audience else ""
+    body = f"""
+<section class="hero">
+<div>
+<p class="eyebrow">Fizik{" · " + audience if audience else ""}</p>
+<h1>{escape(lmap.title)}</h1>
+<p class="lead">Işığın bile kaçamadığı cisimleri {len(order)} adımda, basitten karmaşığa öğren.
+Her adım bir öncekinin üzerine kurulur.</p>
+<div data-guest>
+<div class="actions">
+<a class="btn primary" href="kayit.html">Profilini oluştur</a>
+<a class="btn ghost" href="#harita">Haritaya göz at</a>
+</div>
+</div>
+<div class="member-box" data-member hidden>
+<p class="greet">Merhaba, <strong data-nickname></strong>!</p>
+<div class="progress" data-progress role="progressbar" aria-label="İlerleme"
+ aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-bar></span></div>
+<p class="progress-label" data-progress-label></p>
+<a class="btn primary" data-next-link href="#adimlar">Sıradaki adım</a>
+</div>
+</div>
+<div class="hero-art">{_black_hole_svg(size_class="disk-art", hero=True)}</div>
+</section>
+
+<section class="block" id="harita" aria-labelledby="harita-h">
+<h2 id="harita-h">Öğrenme haritası</h2>
+<p class="sub">Oklar hangi adımın hangisine dayandığını gösterir. Bir kutuya dokunarak o adıma git.</p>
+<div class="panel">
+<div class="legend" aria-hidden="true">
+<span><i class="sw core"></i>Çekirdek yol</span>
+<span><i class="sw adv"></i>Derinleşme (16-18 yaş)</span>
+<span><i class="sw done"></i>Tamamlandı</span>
+<span><i class="ln"></i>Önkoşul</span>
+<span><i class="ln soft"></i>Önerilen sıra</span>
+</div>
+<div class="graph-wrap">
+{render_svg(lmap)}
+</div>
+</div>
+</section>
+
+<section class="block" id="adimlar" aria-labelledby="adimlar-h">
+<h2 id="adimlar-h">Adımlar</h2>
+<p class="sub">Önerilen çalışma sırası. Şemada yalnızca doğrudan önkoşullar var; tümü kartlarda yazar.</p>
+<ol class="steps">
+{cards}
+</ol>
+</section>
+"""
+    return _layout(
+        lmap, page="home",
+        title=f"{lmap.title} — öğrenme haritası",
+        description=f"{lmap.title} konusu için adım adım öğrenme haritası ({audience}).",
+        body=body,
+    )
+
+
+# --- sign-up page --------------------------------------------------------------
+
+AGES = (14, 15, 16, 17, 18)
+GRADES = (("9", "9"), ("10", "10"), ("11", "11"), ("12", "12"), ("diger", "Diğer"))
+
+
+def _chips(name: str, items: list[tuple[str, str]]) -> str:
+    return "".join(
+        f'<label><input type="radio" name="{name}" value="{escape(v)}" required>'
+        f"<span>{escape(t)}</span></label>"
+        for v, t in items
+    )
+
+
+def _question(step: Step, index: int) -> str:
+    assert step.placement is not None
+    name = f"q-{step.id}"
+    opts = "".join(
+        f'<label><input type="radio" name="{name}" value="{i}">'
+        f"<span>{escape(o)}</span></label>"
+        for i, o in enumerate(step.placement.options)
+    )
+    opts += (f'<label class="unsure"><input type="radio" name="{name}" value="-1">'
+             f"<span>Emin değilim</span></label>")
+    return (f'<fieldset class="question"><legend>{index}. {escape(step.placement.question)}</legend>'
+            f'<div class="choices">{opts}</div></fieldset>')
+
+
+def render_register(lmap: LearningMap) -> str:
+    placed = [lmap.step(sid) for sid in topological_order(lmap) if lmap.step(sid).placement]
+    questions = "\n".join(_question(s, i) for i, s in enumerate(placed, 1))
+    body = f"""
+<div class="narrow">
+<div class="page-head">
+<p class="eyebrow">Kayıt</p>
+<h1>Profilini oluştur</h1>
+<p class="lead">Birkaç kısa soruyla sana uygun başlangıç adımını bulalım. Yaklaşık 2 dakika sürer.</p>
+</div>
+
+<p class="notice">{LOCK_ICON}<span>Bilgilerin yalnızca bu cihazdaki tarayıcında saklanır, hiçbir sunucuya
+gönderilmez. Gerçek adını, e-postanı ya da okulunu sormuyoruz. Profilini istediğin an silebilirsin.</span></p>
+
+<noscript><p class="notice warn">{ALERT_ICON}<span>Kayıt için tarayıcında JavaScript açık olmalı.
+Haritaya kayıt olmadan da <a href="index.html">göz atabilirsin</a>.</span></p></noscript>
+
+<p class="notice warn" data-storage-error hidden>{ALERT_ICON}<span>Tarayıcın bu sitenin veri
+saklamasına izin vermiyor (gizli sekme olabilir), bu yüzden profil kaydedilemiyor.
+Haritaya kayıt olmadan da <a href="index.html">göz atabilirsin</a>.</span></p>
+
+<section class="card" data-profile-view hidden aria-labelledby="profil-h">
+<h2 id="profil-h">Profilin</h2>
+<dl class="profile">
+<dt>Takma ad</dt><dd data-p-nickname></dd>
+<dt>Yaş</dt><dd data-p-age></dd>
+<dt>Sınıf</dt><dd data-p-grade></dd>
+<dt>İlerleme</dt><dd data-p-progress></dd>
+</dl>
+<div class="actions">
+<a class="btn primary" href="index.html#adimlar">Haritaya dön</a>
+<button type="button" class="btn" data-retake>Yoklamayı yeniden yap</button>
+<button type="button" class="btn danger" data-delete>Profilimi sil</button>
+</div>
+</section>
+
+<form id="register" class="card" novalidate hidden>
+<ol class="stepper" aria-label="Kayıt adımları">
+<li aria-current="step">Seni tanıyalım</li><li>Bilgi yoklaması</li><li>Başlangıç adımın</li>
+</ol>
+
+<fieldset data-form-page="1">
+<legend>Seni tanıyalım</legend>
+<div class="field">
+<label for="nickname">Takma ad <span class="opt">(isteğe bağlı)</span></label>
+<input type="text" id="nickname" name="nickname" maxlength="20" autocomplete="off"
+ spellcheck="false" aria-describedby="nickname-hint">
+<p class="hint" id="nickname-hint">Gerçek adını yazmana gerek yok. Sana nasıl seslenelim?</p>
+</div>
+<div class="field"><fieldset><legend>Yaşın</legend>
+<div class="chips">{_chips("age", [(str(a), str(a)) for a in AGES])}</div>
+<p class="hint">Bu pilot 14-18 yaş için hazırlandı.</p>
+</fieldset></div>
+<div class="field"><fieldset><legend>Sınıfın</legend>
+<div class="chips">{_chips("grade", list(GRADES))}</div>
+</fieldset></div>
+<p class="error" data-error role="alert"></p>
+<div class="form-nav"><button type="button" class="btn primary" data-next>Devam</button></div>
+</fieldset>
+
+<fieldset data-form-page="2" hidden>
+<legend>Kısa bilgi yoklaması</legend>
+<p class="hint">Bu bir sınav değil, not almıyoruz. Sadece nereden başlaman gerektiğini buluyoruz.
+Bilmiyorsan “Emin değilim”i seç.</p>
+{questions}
+<p class="error" data-error role="alert"></p>
+<div class="form-nav">
+<button type="button" class="btn ghost" data-back>Geri</button>
+<button type="submit" class="btn primary">Sonucu gör</button>
+</div>
+</fieldset>
+
+<section data-form-page="3" hidden aria-labelledby="sonuc-h">
+<h2 id="sonuc-h">Hazırsın, <span data-nickname></span>!</h2>
+<p class="hint">Senin için önerdiğimiz başlangıç adımı:</p>
+<div class="result-step" data-result-step hidden>
+<div class="step-num" data-r-num></div>
+<div><strong data-r-title></strong><small data-r-note></small></div>
+</div>
+<p data-known></p>
+<div class="actions"><a class="btn primary" data-go href="index.html">Haritaya git</a></div>
+</section>
+</form>
+</div>
+"""
+    return _layout(
+        lmap, page="register",
+        title="Profilini oluştur — Eğitim Koçu",
+        description="Kısa sorularla sana uygun başlangıç adımını bul. Bilgilerin cihazında kalır.",
+        body=body,
+    )
+
+
+# --- build -------------------------------------------------------------------
+
+
+def build_site(lmap: LearningMap, out_dir: Path) -> Path:
+    """Write the site into ``out_dir``; returns the path of ``index.html``."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "assets").mkdir(exist_ok=True)
+    web = files("koc") / "web"
+    for name in ASSETS:
+        (out_dir / "assets" / name).write_text(
+            (web / name).read_text(encoding="utf-8"), encoding="utf-8")
+    index = out_dir / "index.html"
+    index.write_text(render_home(lmap), encoding="utf-8")
+    (out_dir / "kayit.html").write_text(render_register(lmap), encoding="utf-8")
+    (out_dir / ".nojekyll").write_text("", encoding="utf-8")
+    return index

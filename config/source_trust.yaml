@@ -1,0 +1,16 @@
+# Domain -> trust score in [0, 1]. Starter table; scores are placeholders
+# until calibrated against the gold set. Matching is by domain suffix.
+high:
+  tubitak.gov.tr: 0.95
+  meb.gov.tr: 0.95
+  nasa.gov: 0.95
+  openstax.org: 0.9
+  libretexts.org: 0.9
+  ocw.mit.edu: 0.9
+  edu.tr: 0.85
+  edu: 0.85
+low:
+  eksisozluk.com: 0.1
+  reddit.com: 0.2
+  quora.com: 0.2
+default: 0.5

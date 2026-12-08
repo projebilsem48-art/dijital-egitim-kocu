@@ -1,0 +1,66 @@
+# Pilot learning map: black holes, ages 14-18.
+# Core path (14-15): steps 1-4. Deepening (16-18): steps 5-7.
+# prereq      = hard prerequisites (define the order; must be acyclic)
+# recommended = soft prerequisites (advisory; not used for ordering)
+# placement   = one multiple-choice question used at sign-up to find the
+#               starting step; `answer` is the 0-based index of the correct
+#               option. The UI adds an "Emin değilim" option itself.
+#               [DOĞRULA: questions need expert review before the pilot]
+map:
+  id: black_holes
+  title: Kara delikler
+  audience: "14-18"
+steps:
+  - id: 1
+    title: Yerçekimi ve kaçış hızı
+    prereq: []
+    goal: "v = sqrt(2GM/R); ışığın bile kaçamaması fikrinin Newton fiziğindeki sezgisi"
+    placement:
+      question: "Bir gezegenin kütlesi aynı kalıp yarıçapı küçülürse yüzeyindeki kaçış hızı ne olur?"
+      options: ["Azalır", "Artar", "Değişmez"]
+      answer: 1
+  - id: 2
+    title: Yıldızın ölümü ve kara deliğin doğuşu
+    prereq: [1]
+    goal: "Çekirdek ~3 Güneş kütlesini aşarsa kara deliğe çöker; Güneş neden kara delik olmaz"
+    placement:
+      question: "Güneş, ömrünün sonunda neye dönüşecek?"
+      options: ["Kara deliğe", "Nötron yıldızına", "Beyaz cüceye"]
+      answer: 2
+  - id: 3
+    title: Anatomi ve boyut
+    prereq: [1, 2]
+    goal: "Olay ufku, tekillik, R = 2GM/c^2 (Güneş kütlesi başına ~3 km)"
+    placement:
+      question: "Bir kara deliğin olay ufku nedir?"
+      options:
+        - "Işığın bile geri dönemediği sınır"
+        - "Kara deliğin katı yüzeyi"
+        - "Çevresindeki gaz diskinin dış kenarı"
+      answer: 0
+  - id: 4
+    title: Kara delikleri nasıl görürüz?
+    prereq: [3]
+    goal: "Akresyon diski, yıldız yörüngeleri (2020 Nobel), EHT görüntüsü (2019)"
+    placement:
+      question: "Event Horizon Telescope 2019'da ilk kez neyin görüntüsünü yayımladı?"
+      options:
+        - "Bir kara deliğin içinin"
+        - "Bir kütleçekim dalgasının"
+        - "Bir kara deliğin gölgesi ve çevresindeki parlak halkanın"
+      answer: 2
+  - id: 5
+    title: Uzay-zaman eğriliği
+    prereq: [3, 4]
+    level: "16-18"
+  - id: 6
+    title: Kütleçekim dalgaları
+    prereq: [4]
+    recommended: [5]
+    level: "16-18"
+    goal: "LIGO, GW150914, GW190521"
+  - id: 7
+    title: Yanılgılar ve güncel gelişmeler
+    prereq: [3, 4, 5, 6]
+    level: "16-18"
+    goal: "'Kozmik süpürge' yanılgısı; GW250114 ve Hawking alan teoremi"
