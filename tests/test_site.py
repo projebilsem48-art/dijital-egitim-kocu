@@ -76,7 +76,7 @@ def test_register_has_questions_and_fields(lmap):
 def test_links_are_local_or_official_sources(site, name, curricula):
     official = {c.url for c in curricula.values()} | {
         it.url for c in curricula.values() for it in c.items if it.url} | {
-        r.url for r in load_catalog("black_holes").resources if r.url}
+        u for r in load_catalog("black_holes").resources for u in (r.url, r.turkish_url) if u}
     html = (site / name).read_text(encoding="utf-8")
     for tag in re.findall(r"<(?:a|link|script)\b[^>]*>", html):
         m = re.search(r'(?:href|src)="([^"]*)"', tag)
@@ -99,10 +99,11 @@ def test_links_are_local_or_official_sources(site, name, curricula):
         .replace('<script src="assets/app.js" defer>', "")
 
 
-@pytest.mark.parametrize("name", ["index.html", "kayit.html", "kaynaklar.html"])
+@pytest.mark.parametrize("name", ["index.html", "kayit.html", "kaynaklar.html",
+                                  "izle-v-nasa-plunge.html", "izle-v-ligo-sound.html"])
 def test_pages_are_well_formed(site, name):
     void = {"meta", "link", "br", "img", "input", "hr", "path", "circle", "rect",
-            "ellipse", "stop"}
+            "ellipse", "stop", "track"}
 
     class Checker(HTMLParser):
         def __init__(self):

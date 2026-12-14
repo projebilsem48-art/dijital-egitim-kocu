@@ -3,7 +3,9 @@
 # Every URL was opened and its title checked on the `checked` date (Khan
 # Academy and NASA Space Math pages through a search index, because their
 # sites refuse automated requests). We only LINK to these pages: nothing is
-# copied, embedded or used to train or prompt a model.
+# copied or used to train or prompt a model. Videos with `video_file` are played
+# from the publisher's own server on our ad-free player page (izle-<id>.html);
+# the file itself is never copied into this repository.
 #
 # Fields
 #   kind       video | text
@@ -16,6 +18,11 @@
 #   license    licence or terms of the linked page (we link, we do not copy)
 #   doi / openalex   used by `koc popularity` to fetch citation data
 #   note       one-line Turkish description shown to students
+#   turkish    videos: subtitles | no_speech | publisher | none (see koc/resources.py)
+#   video_file publisher's official video file, played on our ad-free player page
+#   captions_en  official English captions our Turkish subtitles were translated from
+#   turkish_url  publisher's own Turkish version; turkish_note  Turkish note for no-speech videos
+#   update_note  optional: what science has learned since the resource was made
 
 checked: "2026-12-14"
 
@@ -34,6 +41,7 @@ resources:
   steps: {1: 3}
   license: "Khan Academy kullanım şartları (bağlantı verilir)"
   note: "Newton'un evrensel kütle çekim yasası: kütle ve uzaklık çekimi nasıl değiştirir?"
+  turkish: none
 
 - id: v-khan-black-holes
   kind: video
@@ -46,6 +54,8 @@ resources:
   steps: {3: 3, 2: 2, 1: 2}
   license: "Khan Academy kullanım şartları (bağlantı verilir)"
   note: "Çöken bir yıldızdan ışığın bile kaçamadığı bir cisme: kara deliğin temel fikri."
+  turkish: publisher
+  turkish_url: https://tr.khanacademy.org/science/cosmology-and-astronomy/stellar-life-topic/stellar-life-death-tutorial/v/black-holes
 
 - id: v-khan-massive-stars
   kind: video
@@ -58,6 +68,8 @@ resources:
   steps: {2: 3}
   license: "Khan Academy kullanım şartları (bağlantı verilir)"
   note: "Büyük kütleli bir yıldız demire kadar nasıl yakar, sonra neden çöker?"
+  turkish: publisher
+  turkish_url: https://tr.khanacademy.org/science/cosmology-and-astronomy/stellar-life-topic/stellar-life-death-tutorial/v/lifecycle-of-massive-stars
 
 - id: v-khan-supernova
   kind: video
@@ -70,6 +82,8 @@ resources:
   steps: {2: 3}
   license: "Khan Academy kullanım şartları (bağlantı verilir)"
   note: "Süpernova patlaması ve geride kalan çekirdek: nötron yıldızı mı, kara delik mi?"
+  turkish: publisher
+  turkish_url: https://tr.khanacademy.org/science/cosmology-and-astronomy/stellar-life-topic/stellar-life-death-tutorial/v/supernova-supernovae
 
 - id: v-khan-dwarfs
   kind: video
@@ -82,6 +96,8 @@ resources:
   steps: {2: 2}
   license: "Khan Academy kullanım şartları (bağlantı verilir)"
   note: "Güneş gibi yıldızların sonu: beyaz cüce. Güneş neden kara delik olmaz?"
+  turkish: publisher
+  turkish_url: https://tr.khanacademy.org/science/cosmology-and-astronomy/stellar-life-topic/stellar-life-death-tutorial/v/white-and-black-dwarfs
 
 - id: v-khan-quasars
   kind: video
@@ -94,6 +110,8 @@ resources:
   steps: {4: 2}
   license: "Khan Academy kullanım şartları (bağlantı verilir)"
   note: "Dev kara deliklerin çevresindeki parlak diskler: kara deliği ışığıyla değil, çevresiyle görürüz."
+  turkish: publisher
+  turkish_url: https://tr.khanacademy.org/science/cosmology-and-astronomy/stellar-life-topic/quasars/v/quasars
 
 - id: v-khan-bjc-relativity
   kind: video
@@ -106,6 +124,7 @@ resources:
   steps: {5: 3}
   license: "Khan Academy kullanım şartları (bağlantı verilir)"
   note: "Bir lise öğrencisinin yarışma videosu: özel ve genel göreliliğe kısa, sade bir giriş."
+  turkish: none
 
 - id: v-khan-orbit-speed
   kind: video
@@ -118,6 +137,8 @@ resources:
   steps: {1: 2}
   license: "Khan Academy kullanım şartları (bağlantı verilir)"
   note: "Yörüngede kalmak için gereken hızı hesaplar; kaçış hızı bunun yaklaşık 1,4 katıdır."
+  turkish: publisher
+  turkish_url: https://tr.khanacademy.org/science/9-sinif-fizik/x45c56998b08a82cb:untitled-55/x45c56998b08a82cb:untitled-75/v/space-station-speed-in-orbit
 
 - id: v-nasa-not
   kind: video
@@ -130,6 +151,40 @@ resources:
   steps: {7: 3, 3: 2}
   license: "NASA medya kullanım kuralları (genelde kamu malı)"
   note: "Kısa ve esprili: kara delik bir 'kozmik süpürge' ya da başka evrene kapı değildir."
+  turkish: subtitles
+  video_file: https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013322/black_hole_safety_02_what_a_black_hole_is_NOT_LQ.mp4
+  captions_en: https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013322/black_hole_safety_02_what_a_black_hole_is_NOT_LQ.en_US.srt
+
+- id: v-nasa-bh101-what
+  kind: video
+  format: video
+  title: "Black Hole 101: What Is a Black Hole?"
+  publisher: nasa
+  url: https://svs.gsfc.nasa.gov/13322/
+  language: en
+  level: sezgisel
+  steps: {3: 3}
+  license: "NASA medya kullanım kuralları (genelde kamu malı)"
+  note: "Yarım dakikada kara deliğin parçaları: tekillik, olay ufku, yığılma diski."
+  turkish: subtitles
+  video_file: https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013322/black_hole_safety_01_what_is_a_black_hole_LQ.mp4
+  captions_en: https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013322/black_hole_safety_01_what_is_a_black_hole_LQ.en_US.srt
+
+- id: v-nasa-bh101-find
+  kind: video
+  format: video
+  title: "Black Hole 101: How to Find a Black Hole"
+  publisher: nasa
+  url: https://svs.gsfc.nasa.gov/13322/
+  language: en
+  level: sezgisel
+  steps: {4: 3}
+  license: "NASA medya kullanım kuralları (genelde kamu malı)"
+  note: "Göremediğimiz kara deliği nasıl buluruz? Dolanan yıldızlar ve parlayan diskler."
+  turkish: subtitles
+  video_file: https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013322/black_hole_safety_03_how_to_find_a_black_hole_LQ.mp4
+  captions_en: https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013322/black_hole_safety_03_how_to_find_a_black_hole_LQ.en_US.srt
+  update_note: "Video 2019'da hazırlandı. O zamandan beri daha yakın bir kara delik bulundu: Gaia BH1, yaklaşık 1.560 ışık yılı uzakta (2022)."
 
 - id: v-nasa-scale
   kind: video
@@ -142,6 +197,9 @@ resources:
   steps: {3: 3, 7: 1}
   license: "NASA medya kullanım kuralları (genelde kamu malı)"
   note: "Dev kara delikleri Güneş Sistemi ile karşılaştıran ölçek animasyonu."
+  turkish: subtitles
+  video_file: https://svs.gsfc.nasa.gov/vis/a010000/a014300/a014335/14335_Supermassive_Black_Hole_Scale_Comparison_V2_1080.mp4
+  captions_en: https://svs.gsfc.nasa.gov/vis/a010000/a014300/a014335/14335_Supermassive_Black_Hole_Scale_Comparison_SRT_Captions.en_US.srt
 
 - id: v-nasa-disk
   kind: video
@@ -154,6 +212,9 @@ resources:
   steps: {4: 3, 5: 2}
   license: "NASA medya kullanım kuralları (genelde kamu malı)"
   note: "Bir kara deliğin çevresindeki diskin, bükülen ışık yüzünden nasıl göründüğünü gösterir."
+  turkish: no_speech
+  video_file: https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a013300/a013326/BH_AccretionDisk_Sim_360_Center_16x9_1080.mp4
+  turkish_note: "Konuşma yok. Kamera, ince ve sıcak bir gaz diskiyle çevrili kara deliğin çevresinde döner. Kara deliğin kütle çekimi ışığı büktüğü için diskin arka tarafı kara deliğin hem üstünde hem altında görünür; diskin bize doğru dönen tarafı daha parlaktır."
 
 - id: v-nasa-plunge
   kind: video
@@ -166,6 +227,9 @@ resources:
   steps: {5: 3, 3: 2, 7: 2}
   license: "NASA medya kullanım kuralları (genelde kamu malı)"
   note: "Süper bilgisayar simülasyonu: olay ufkuna doğru düşen bir kamera ne görür?"
+  turkish: subtitles
+  video_file: https://svs.gsfc.nasa.gov/vis/a010000/a014500/a014576/14576_BHPlunge_Explainer_1080.mp4
+  captions_en: https://svs.gsfc.nasa.gov/vis/a010000/a014500/a014576/14576_BHPlunge_Explainer_Captions.en_US.srt
 
 - id: v-nasa-gw
   kind: video
@@ -178,6 +242,9 @@ resources:
   steps: {6: 3}
   license: "NASA medya kullanım kuralları (genelde kamu malı)"
   note: "Birbirinin çevresinde dönen kara deliklerin uzay-zamanda oluşturduğu dalgalar."
+  turkish: no_speech
+  video_file: https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a010100/a010142/GravityWaves_HD_LARGE_QT_Video_1.mp4
+  turkish_note: "Konuşma ve ses yok. 2007 tarihli bu canlandırmada birbirinin çevresinde dolanan iki kara delik kütle çekim dalgaları üretir. O yıllarda bu dalgalar yalnızca kuramsaldı; ilk kez 2015'te LIGO tarafından ölçüldü."
 
 - id: v-eso-esocast121
   kind: video
@@ -190,6 +257,10 @@ resources:
   steps: {4: 3, 5: 2}
   license: "CC BY 4.0 (ESO)"
   note: "Gökadamızın merkezindeki kara deliğin çevresinde dolanan S2 yıldızı."
+  turkish: subtitles
+  video_file: https://cdn.eso.org/videos/medium_podcast/esocast121a.mp4
+  captions_en: https://www.eso.org/public/archives/videos/srt/esocast121aen.srt
+  update_note: "Video 2017'de hazırlandı. Videoda beklenen 2018 yakın geçişi gözlendi: GRAVITY ekibi kütle çekimsel kırmızıya kaymayı 2018'de, yörüngenin Schwarzschild presesyonunu 2020'de ölçtü (ESO eso1825, eso2006)."
 
 - id: v-eso-orbits
   kind: video
@@ -202,6 +273,9 @@ resources:
   steps: {4: 3, 1: 1}
   license: "CC BY 4.0 (ESO)"
   note: "Görünmeyen bir kütlenin çevresinde dolanan yıldızlar: 2020 Nobel'inin gözlemleri."
+  turkish: no_speech
+  video_file: https://cdn.eso.org/videos/medium_podcast/eso1825f.mp4
+  turkish_note: "Konuşma yok, yalnızca müzik. Simülasyon, Samanyolu'nun merkezindeki kara deliğin çevresinde dolanan yıldızların yörüngelerini gösterir. Ekrandaki ölçek etiketleri: \"Light-years\" = ışık yılı, \"Light-month\" = ışık ayı."
 
 - id: v-eso-precession
   kind: video
@@ -214,6 +288,9 @@ resources:
   steps: {5: 3, 7: 1}
   license: "CC BY 4.0 (ESO)"
   note: "S2'nin yörüngesi kapanmıyor, gül deseni çiziyor: Einstein'ın öngördüğü sapma."
+  turkish: no_speech
+  video_file: https://cdn.eso.org/videos/medium_podcast/eso2006g.mp4
+  turkish_note: "Konuşma yok, yalnızca müzik. S2 yıldızının yörüngesi her turda biraz döner ve gül deseni çizer (Schwarzschild presesyonu). Etki, kolay görülsün diye abartılmıştır."
 
 - id: v-ligo-concept
   kind: video
@@ -226,6 +303,9 @@ resources:
   steps: {6: 3, 5: 2}
   license: "LIGO Laboratuvarı görsel kullanım kuralları (bağlantı verilir)"
   note: "Kütle çekim dalgalarının uzay-zamanda yayılmasının canlandırması."
+  turkish: no_speech
+  video_file: https://www.ligo.caltech.edu/system/video_items/files/7/LIGO-Lab-Gravity-Waves.mp4?1436578356
+  turkish_note: "Ses yok. Sanatçı canlandırması: birbirinin çevresinde dönen iki cisim, uzay-zamanda dalgalar halinde yayılan kütle çekim dalgaları üretir. Görsel: R. Hurt (Caltech/JPL)."
 
 - id: v-ligo-sxs
   kind: video
@@ -238,6 +318,9 @@ resources:
   steps: {6: 3}
   license: "LIGO Laboratuvarı görsel kullanım kuralları (bağlantı verilir)"
   note: "GW150914'ün simülasyonu: uzayı gerip sıkıştıran dalgalar ve 'cıvıltı'."
+  turkish: no_speech
+  video_file: https://www.ligo.caltech.edu/system/video_items/files/33/ligo20160211v4.m4v?1455162722
+  turkish_note: "Konuşma yok. GW150914 birleşmesinin sayısal görelilik simülasyonu (SXS). Parlak yeşil bölgelerde dalgalar uzayı gerer, koyu yeşil bölgelerde sıkıştırır; kara delikler yaklaştıkça sinyal güçlenir (\"cıvıltı\")."
 
 - id: v-ligo-sound
   kind: video
@@ -250,6 +333,9 @@ resources:
   steps: {6: 2}
   license: "LIGO Laboratuvarı görsel kullanım kuralları (bağlantı verilir)"
   note: "Dalga sinyalinin sese çevrilmiş hâli: kara delikler yaklaştıkça frekans artar."
+  turkish: no_speech
+  video_file: https://www.ligo.caltech.edu/system/video_items/files/31/ligo20160211v2.m4v?1455161638
+  turkish_note: "Konuşma yok; duyduğun ses, GW150914 sinyalinin sese çevrilmiş hâlidir. İlk iki tekrarda ses frekansları dalgaların frekanslarıyla aynıdır; son iki tekrarda kulağın daha iyi duyacağı yüksek frekanslarda çalınır. Ekrandaki etiketler: \"Frequency (Hz)\" = frekans, \"Time (sec)\" = zaman (saniye); LIGO Hanford ve LIGO Livingston iki dedektörün adıdır."
 
 - id: v-ligo-gw250114
   kind: video
@@ -262,6 +348,9 @@ resources:
   steps: {7: 3, 6: 2}
   license: "LIGO Laboratuvarı görsel kullanım kuralları (bağlantı verilir)"
   note: "Bugüne kadarki en net birleşme sinyali GW250114 ve Hawking'in alan teoremi."
+  turkish: no_speech
+  video_file: https://www.ligo.caltech.edu/system/video_items/files/123/Animation_GW250114-1080p.mp4?1757369295
+  turkish_note: "Ses yok. GW250114 birleşmesinin simülasyonuna dayanan görselleştirme: iki kara delik birleşir, oluşan kara delik \"çınlama\" (ringdown) evresinde dalgalar yayar ve sonra durulur. Ekrandaki \"First / Second / Third tone\" etiketleri birinci, ikinci ve üçüncü tonu (titreşim kipini) gösterir. Görselleştirme: Max Planck Kütle Çekim Fiziği Enstitüsü."
 
 - id: v-esa-gw
   kind: video
@@ -274,6 +363,9 @@ resources:
   steps: {6: 3, 5: 1}
   license: "ESA kullanım şartları (bağlantı verilir)"
   note: "ESA anlatımıyla kütle çekim dalgaları ve uzay-zaman."
+  turkish: no_speech
+  video_file: https://media.esa.int/legacy/delivery/public/videos/2015/09/005/1509_005_AR_EN.mp4
+  turkish_note: "Ses yok. Kütle çekim dalgalarının uzay-zamanda yayılmasının soyut bir canlandırması: halkalar, dalganın geçtiği yerde uzayın nasıl gerilip sıkıştığını gösterir."
 
 # --- written sources -------------------------------------------------------------
 

@@ -5,15 +5,20 @@ Output (``_site/`` by default)::
     index.html        learning map + step cards (+ personal progress via JS)
     kayit.html        sign-up / profile page (data stays in localStorage)
     kaynaklar.html    official curriculum documents the map is based on
+    izle-<id>.html    ad-free player page for a recommended foreign-language video
+    altyazi/<id>.tr.vtt  our Turkish subtitles for those videos
     assets/style.css
     assets/app.js
     .nojekyll
 
-Only relative links and no third-party resources, so the site works under any
+Only relative links and no third-party scripts, so the site works under any
 Pages sub-path and sends nothing off the device. External links (official
 curriculum documents, recommended videos and readings) open the publisher's
-own page in a new tab; no player or widget is embedded, so no third-party
-tracker or advert ever loads on this site. User-facing text is Turkish.
+own page in a new tab. No third-party player or widget is embedded. The only
+outside request is on a player page, and only after the student presses play:
+a plain ``<video>`` element loads the publisher's official file straight from
+the publisher's server (``preload="none"``), with our Turkish subtitle track
+from this site. So no tracker or advert ever loads. User-facing text is Turkish.
 """
 
 from __future__ import annotations
@@ -27,7 +32,9 @@ from pathlib import Path
 from koc.curricula import Curriculum, load_curricula, resolve, validate_official
 from koc.maps import LearningMap, Step, topological_order
 from koc.rank.scorer import SIGNAL_LABELS, Recommendation, load_config, recommend_map
-from koc.resources import Catalog, load_catalog, validate_resources
+from koc.resources import (Catalog, Cue, Resource, load_catalog, load_subtitles,
+                           subtitle_path, validate_resources)
+
 
 Curricula = dict[str, Curriculum]
 Recs = dict[int, dict[str, list[Recommendation]]]
@@ -247,8 +254,9 @@ def _layout(lmap: LearningMap, *, page: str, title: str, description: str, body:
 <p>Pilot sürüm · Profilin ve ilerlemen yalnızca bu cihazdaki tarayıcında saklanır.</p>
 <p>Öğrenme iskelesi resmî öğretim programlarına dayanır: <a href="kaynaklar.html">kaynaklar</a>.
 Harita <code>{source}</code> dosyasından üretilmiştir.</p>
-<p>Önerilen videolar ve okumalar yayıncılarının kendi sayfalarında açılır; sitemize video ya da reklam
-gömülmez. <a href="kaynaklar.html#oneriler">Öneriler nasıl seçiliyor?</a></p>
+<p>Okumalar yayıncılarının kendi sayfalarında açılır. Yabancı dildeki videoları Türkçe altyazıyla
+kendi reklamsız oynatıcımızda izleyebilirsin; video dosyası yayıncının sunucusundan gelir.
+<a href="kaynaklar.html#oneriler">Öneriler nasıl seçiliyor?</a></p>
 </div></footer>
 <script type="application/json" id="map-data">{map_json(lmap)}</script>
 <script src="assets/app.js" defer></script>
@@ -354,7 +362,39 @@ def _rec_item(rec: Recommendation, catalog: Catalog) -> str:
              if not r.url else "")
     return (f'<li class="rec">{title}{authors}'
             f'<p class="rec-meta">{escape(" · ".join(meta))}</p>'
-            f'<p class="rec-note">{escape(r.note)}</p>{where}{_why(rec, catalog)}</li>')
+            f'<p class="rec-note">{escape(r.note)}</p>{where}{_turkish_line(r, plat.name)}'
+            f'{_why(rec, catalog)}</li>')
+
+
+def player_page(r: Resource) -> str:
+    return f"izle-{r.id}.html"
+
+
+def _turkish_line(r: Resource, publisher: str) -> str:
+    """How a student can watch this video in Turkish (empty for Turkish videos/readings)."""
+    if r.kind != "video" or r.language == "tr" or r.turkish is None:
+        return ""
+    if r.turkish == "subtitles":
+        inner = (f'<a href="{player_page(r)}">{CC_ICON}Türkçe altyazılı izle</a>'
+                 '<span>reklamsız oynatıcı · çeviri bizim</span>')
+    elif r.turkish == "no_speech":
+        inner = (f'<a href="{player_page(r)}">{PLAY_ICON}Reklamsız izle</a>'
+                 '<span>konuşmasız · Türkçe açıklamalı</span>')
+    elif r.turkish == "publisher":
+        inner = (f'<a href="{escape(r.turkish_url or "")}" {EXT}>{CC_ICON}'
+                 f'{escape(publisher)} Türkçe\'de izle</a><span>yayıncının Türkçe sürümü</span>')
+    else:
+        return '<p class="tr-watch none">Türkçe altyazı henüz yok</p>'
+    return f'<p class="tr-watch">{inner}</p>'
+
+
+PLAY_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true" class="cc-icon"><rect x="2.5" y="5" '
+             'width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>')
+CC_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true" class="cc-icon"><rect x="2.5" y="5" width="19" '
+           'height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+           '<path d="M10.5 10.2a2.4 2.4 0 1 0 0 3.6M17 10.2a2.4 2.4 0 1 0 0 3.6" fill="none" '
+           'stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>')
 
 
 def _recs_block(step: Step, recs: Recs | None, catalog: Catalog | None, per_kind: int = 3) -> str:
@@ -593,6 +633,82 @@ Bilmiyorsan “Emin değilim”i seç.</p>
     )
 
 
+# --- player pages ----------------------------------------------------------------
+
+
+def subtitle_text(resource_id: str) -> str:
+    return subtitle_path(resource_id).read_text(encoding="utf-8")
+
+
+def _cue_time(ts: str) -> str:
+    h, m, sec = ts.split(":")
+    total = int(h) * 60 + int(m)
+    return f"{total}:{sec[:2]}"
+
+
+def render_player(lmap: LearningMap, r: Resource, catalog: Catalog,
+                  cues: list[Cue] | None = None) -> str:
+    """Ad-free page that plays the publisher's official file with our Turkish track."""
+    if not r.video_file:
+        raise ValueError(f"{r.id}: oynatıcı sayfası için video_file gerekli")
+    plat = catalog.platform(r)
+    step_id = max(r.steps, key=lambda i: (r.steps[i], -i))
+    step = lmap.step(step_id)
+    track = (f'\n<track kind="subtitles" srclang="tr" label="Türkçe" '
+             f'src="altyazi/{escape(r.id)}.tr.vtt" default>' if r.turkish == "subtitles" else "")
+    if r.turkish == "subtitles" and cues:
+        lines = "".join(
+            f'<li><time>{_cue_time(c.start)}</time><span>'
+            f'{"<br>".join(escape(x) for x in c.text.split(chr(10)))}</span></li>'
+            for c in cues)
+        text_block = (f'<details class="transcript"><summary>Türkçe metnin tamamı</summary>'
+                      f'<ol>{lines}</ol></details>')
+        about = ("Altyazılar, yayıncının resmî İngilizce altyazısından bizim yaptığımız "
+                 "<strong>resmî olmayan</strong> Türkçe çeviridir. Altyazı görünmüyorsa "
+                 "oynatıcının altyazı (CC) düğmesinden <em>Türkçe</em>'yi seç.")
+        source_caps = (f' · <a href="{escape(r.captions_en or "")}" {EXT}>İngilizce özgün '
+                       f'altyazı</a>')
+    else:
+        text_block = f'<p class="tr-note">{escape(r.turkish_note or "")}</p>'
+        about = "Bu videoda konuşma yok; ne gördüğünü aşağıdaki Türkçe açıklama anlatıyor."
+        source_caps = ""
+    update = (f'<div class="notice update"><strong>Güncelleme:</strong> {escape(r.update_note)}</div>'
+              if r.update_note else "")
+    body = f"""
+<div class="page-head">
+<p class="eyebrow"><a href="index.html#adim-{step.id}">Adım {step.id}: {escape(step.title)}</a></p>
+<h1>{escape(r.title)}</h1>
+<p class="lead">{escape(r.note)}</p>
+</div>
+<figure class="player">
+<video controls preload="none" playsinline src="{escape(r.video_file)}">{track}
+Tarayıcın bu videoyu oynatamıyor. <a href="{escape(r.url or "")}" {EXT}>Yayıncının sayfasında izle</a>.
+</video>
+<figcaption>{about}</figcaption>
+</figure>
+{update}
+<section class="card doc">
+<h2>{"Türkçe altyazı" if r.turkish == "subtitles" else "Türkçe açıklama"}</h2>
+{text_block}
+</section>
+<section class="card doc credits">
+<h2>Kaynak ve gizlilik</h2>
+<ul class="beyond-list">
+<li>Video: <strong>{escape(plat.name)}</strong> ({escape(plat.owner)}) ·
+<a href="{escape(r.url or "")}" {EXT}>özgün sayfa</a>{source_caps}.</li>
+<li>Lisans / kullanım: {escape(r.license)}. Video dosyasını kopyalamıyoruz; yayıncının kendi
+sunucusundan oynatılır.</li>
+<li>Oynat'a basana kadar hiçbir şey yüklenmez. Bastığında video dosyası doğrudan yayıncının
+sunucusundan gelir; reklam, öneri listesi ya da izleyici (tracker) yoktur.</li>
+<li>Boyut uyarısı: video mobil veride yüksek veri harcayabilir; mümkünse Wi-Fi kullan.</li>
+</ul>
+<p><a class="btn" href="index.html#adim-{step.id}">← Haritaya dön · Adım {step.id}</a></p>
+</section>
+"""
+    return _layout(lmap, page="player", title=f"{r.title} — Türkçe izle",
+                   description=f"{r.title}: reklamsız oynatıcı ve Türkçe destek.", body=body)
+
+
 # --- sources page --------------------------------------------------------------
 
 
@@ -610,6 +726,8 @@ def _method_section(catalog: Catalog, config: dict) -> str:
                       for k, w in config["weights"].items())
     n_vid = sum(r.kind == "video" for r in catalog.resources)
     n_txt = len(catalog.resources) - n_vid
+    n_sub, n_ns, n_pub = (sum(r.turkish == m for r in catalog.resources)
+                          for m in ("subtitles", "no_speech", "publisher"))
     return f"""
 <section class="card doc" id="oneriler">
 <p class="eyebrow">Video ve okuma önerileri</p>
@@ -619,8 +737,13 @@ aday havuzundan en uygun 3 video ve 3 okuma seçilir. Bağlantılar en son {esca
 tarihinde tek tek kontrol edildi.</p>
 <ul class="beyond-list">
 <li><strong>Videolar yalnızca reklamsız, kâr amacı gütmeyen ya da kamu kurumlarından gelir</strong>
-(ör. Khan Academy, NASA, ESO, LIGO). Videoyu siteye gömmüyoruz; bağlantı yayıncının kendi sayfasını
-açar, bu yüzden sitemizde hiçbir izleyici (tracker) ya da reklam yüklenmez.</li>
+(ör. Khan Academy, NASA, ESO, LIGO). Başka bir sitenin oynatıcısını gömmüyoruz, bu yüzden sitemizde
+hiçbir izleyici (tracker) ya da reklam yüklenmez.</li>
+<li><strong>Yabancı dildeki videolara Türkçe destek:</strong> {n_sub} videoyu, yayıncının resmî
+İngilizce altyazısından çevirdiğimiz Türkçe altyazıyla kendi reklamsız oynatıcımızda izleyebilirsin
+(çeviriler resmî değildir). Konuşmasız {n_ns} animasyona Türkçe açıklama yazdık. {n_pub} Khan Academy
+videosu yayıncının Türkçe sitesinde açılır. Video dosyası her zaman yayıncının kendi sunucusundan,
+yalnızca oynat'a basınca yüklenir.</li>
 <li><strong>Yazılı kaynaklar</strong>: popüler bilim makaleleri, hakemli makaleler, derlemeler ve
 kitaplar. 14-15 yaş adımlarında ileri düzey araştırma makaleleri önerilmez.</li>
 <li><strong>Popülerlik</strong>, yazılı kaynaklarda OpenAlex'ten alınan atıf sayısının yayın yılına
@@ -735,5 +858,18 @@ def build_site(lmap: LearningMap, out_dir: Path, curricula: Curricula | None = N
     (out_dir / "kaynaklar.html").write_text(render_sources(lmap, curricula, catalog),
                                             encoding="utf-8")
     (out_dir / "kayit.html").write_text(render_register(lmap), encoding="utf-8")
+    if catalog is not None:
+        subs = load_subtitles(catalog)
+        for old in out_dir.glob("izle-*.html"):
+            old.unlink()
+        for r in catalog.resources:
+            if r.has_player:
+                (out_dir / player_page(r)).write_text(
+                    render_player(lmap, r, catalog, subs.get(r.id)), encoding="utf-8")
+        if subs:
+            (out_dir / "altyazi").mkdir(exist_ok=True)
+            for rid in subs:
+                (out_dir / "altyazi" / f"{rid}.tr.vtt").write_text(
+                    subtitle_text(rid), encoding="utf-8")
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     return index

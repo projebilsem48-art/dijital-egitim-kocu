@@ -35,7 +35,17 @@ Her adım için 3 video ve 3 yazılı kaynak `data/resources/black_holes.yaml` a
 
 - **Videolar** yalnızca `config/platforms.yaml` içinde kâr amacı gütmeyen ya da kamu kurumu olarak işaretli ve
   reklamsız yayıncılardan gelebilir (Khan Academy, NASA, ESO, ESA, LIGO, TÜBİTAK). Bu kural kodda denetlenir.
-  Videolar siteye gömülmez; bağlantı yayıncının kendi sayfasını açar.
+  Başka sitelerin oynatıcısı gömülmez.
+- **Yabancı videolara Türkçe destek** (videodaki `turkish` alanı):
+  - `subtitles`: Yayıncının resmî İngilizce altyazısından bizim çevirdiğimiz Türkçe altyazı
+    (`data/subtitles/<id>.tr.vtt`, resmî değil). Video `izle-<id>.html` sayfasında düz bir `<video>` ile
+    oynatılır. Dosya yayıncının kendi sunucusundan, yalnızca oynat'a basınca yüklenir (`preload="none"`),
+    repoya kopyalanmaz.
+  - `no_speech`: Konuşmasız animasyonlar aynı oynatıcıda Türkçe açıklamayla gösterilir.
+  - `publisher`: Yayıncının kendi Türkçe sürümü (ör. tr.khanacademy.org).
+  - `none`: Henüz Türkçe destek yok.
+
+  Eskimiş bilgi içeren videolara `update_note` ile güncelleme notu eklenir.
 - **Yazılı kaynaklar**: popüler bilim makaleleri, hakemli makaleler, derlemeler, kitaplar (konferans bildirisi türü de destekli).
 - **Puan** = alaka + düzey uyumu + kaynak güveni + dil + popülerlik (ağırlıklar `config/ranking.toml`, geçici).
   Popülerlik, OpenAlex atıf sayısının yayın yılına göre yüzdeliğidir (`data/resources/black_holes.popularity.json`).

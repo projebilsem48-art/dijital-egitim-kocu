@@ -325,3 +325,28 @@ table.pubs th, table.pubs td { text-align: left; padding: 8px 10px; border-botto
 table.pubs thead th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: uppercase;
   letter-spacing: .06em; }
 .card.doc h3 { margin: 18px 0 6px; font-size: 1rem; }
+
+/* --- Turkish support for foreign-language videos ---------------------------- */
+.tr-watch { margin: 8px 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  font-size: .875rem; }
+.tr-watch a { display: inline-flex; align-items: center; gap: 6px; font-weight: 600;
+  color: var(--accent); text-decoration: none; }
+.tr-watch a:hover { text-decoration: underline; }
+.tr-watch span { color: var(--muted); font-size: .8125rem; }
+.tr-watch.none { color: var(--muted); font-size: .8125rem; }
+.cc-icon { width: 18px; height: 18px; flex: none; }
+
+.player { margin: 0 0 20px; }
+.player video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000;
+  border-radius: var(--radius); border: 1px solid var(--line); }
+.player video::cue { font-size: 1.05em; line-height: 1.35; background: rgba(0, 0, 0, .78); }
+.player figcaption { margin-top: 10px; color: var(--muted); font-size: .875rem; }
+.notice.update { margin-bottom: 20px; }
+.tr-note { font-size: 1rem; line-height: 1.6; }
+.transcript summary { cursor: pointer; font-weight: 600; }
+.transcript ol { list-style: none; padding: 0; margin: 12px 0 0; }
+.transcript li { display: grid; grid-template-columns: 3.5em 1fr; gap: 10px; padding: 6px 0;
+  border-top: 1px solid var(--line); }
+.transcript time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .8125rem;
+  padding-top: 2px; }
+.credits .btn { margin-top: 8px; }

@@ -20,6 +20,15 @@ from koc.maps import LearningMap
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_RESOURCES_DIR = ROOT / "data" / "resources"
 DEFAULT_PLATFORMS = ROOT / "config" / "platforms.yaml"
+DEFAULT_SUBTITLES_DIR = ROOT / "data" / "subtitles"
+
+# How a foreign-language video is made accessible in Turkish:
+#   subtitles  our Turkish WebVTT (data/subtitles/<id>.tr.vtt), translated from the
+#              publisher's official English captions, shown on our ad-free player page
+#   no_speech  no spoken words: our player page shows a Turkish explanatory note
+#   publisher  the publisher has its own Turkish version (turkish_url)
+#   none       no Turkish support yet
+TURKISH_MODES = ("subtitles", "no_speech", "publisher", "none")
 
 KINDS = ("video", "text")
 FORMATS = {
@@ -76,6 +85,17 @@ class Resource:
     doi: str | None = None
     openalex: str | None = None
     popularity: Popularity | None = field(default=None, compare=False)
+    # videos only (see TURKISH_MODES)
+    turkish: str | None = None
+    turkish_url: str | None = None
+    turkish_note: str | None = None
+    video_file: str | None = None   # publisher's official file, played on our ad-free page
+    captions_en: str | None = None  # official English captions our translation is based on
+    update_note: str | None = None  # what changed since the resource was made (shown with it)
+
+    @property
+    def has_player(self) -> bool:
+        return self.video_file is not None
 
     def relevance(self, step_id: int) -> int:
         return self.steps.get(step_id, 0)
@@ -183,11 +203,34 @@ def parse_resource(raw: object, platforms: dict[str, Platform], index: int) -> R
         v = raw.get(key)
         return str(v).strip() if v is not None else None
 
+    def own_https(key: str) -> str | None:
+        v = opt(key)
+        if v is not None and (not v.startswith("https://") or not _host_matches(v, plat.domains)):
+            raise ResourceFormatError(f"{where}: '{key}' yayıncının alan adında bir https:// adresi olmalı")
+        return v
+
+    turkish = opt("turkish")
+    video_file, turkish_url = own_https("video_file"), own_https("turkish_url")
+    captions_en, turkish_note = own_https("captions_en"), opt("turkish_note")
+    if kind == "video":
+        if turkish not in TURKISH_MODES:
+            raise ResourceFormatError(f"{where}: videolarda 'turkish' {TURKISH_MODES} içinden olmalı")
+        if turkish == "subtitles" and not (video_file and captions_en):
+            raise ResourceFormatError(f"{where}: altyazı için 'video_file' ve 'captions_en' zorunlu")
+        if turkish == "no_speech" and not (video_file and turkish_note):
+            raise ResourceFormatError(f"{where}: konuşmasız video için 'video_file' ve 'turkish_note' zorunlu")
+        if turkish == "publisher" and not turkish_url:
+            raise ResourceFormatError(f"{where}: yayıncının Türkçe sürümü için 'turkish_url' zorunlu")
+    elif any((turkish, video_file, turkish_url, captions_en, turkish_note)):
+        raise ResourceFormatError(f"{where}: Türkçe/oynatıcı alanları yalnızca videolarda kullanılır")
+
     return Resource(
         id=rid, kind=kind, format=fmt, title=_req(raw, "title", where), publisher=publisher,
         language=language, level=level, steps=parsed_steps,
         license=_req(raw, "license", where), note=_req(raw, "note", where),
         url=url, year=year, authors=opt("authors"), doi=opt("doi"), openalex=opt("openalex"),
+        turkish=turkish, turkish_url=turkish_url, turkish_note=turkish_note,
+        video_file=video_file, captions_en=captions_en, update_note=opt("update_note"),
     )
 
 
@@ -254,3 +297,61 @@ def validate_resources(lmap: LearningMap, catalog: Catalog) -> None:
         missing = sorted(set(r.steps) - ids)
         if missing:
             raise ResourceFormatError(f"kaynak '{r.id}': haritada olmayan adım: {missing}")
+
+
+# --- Turkish subtitles ------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Cue:
+    start: str  # "HH:MM:SS.mmm"
+    end: str
+    text: str
+
+
+def _seconds(ts: str) -> float:
+    h, m, rest = ts.split(":")
+    return int(h) * 3600 + int(m) * 60 + float(rest)
+
+
+def parse_vtt(text: str, where: str = "altyazı") -> list[Cue]:
+    """Minimal WebVTT reader/validator for our own subtitle files."""
+    import re
+
+    blocks = re.split(r"\n\s*\n", text.replace("\r\n", "\n").strip())
+    if not blocks or not blocks[0].startswith("WEBVTT"):
+        raise ResourceFormatError(f"{where}: dosya 'WEBVTT' ile başlamalı")
+    cues: list[Cue] = []
+    timing = re.compile(r"^(\d{2}:\d{2}:\d{2}\.\d{3}) --> (\d{2}:\d{2}:\d{2}\.\d{3})$")
+    for block in blocks[1:]:
+        lines = block.split("\n")
+        if lines[0].startswith("NOTE"):
+            continue
+        m = timing.match(lines[0])
+        if not m or len(lines) < 2:
+            raise ResourceFormatError(f"{where}: geçersiz altyazı bloğu: {lines[0]!r}")
+        start, end = m.groups()
+        if _seconds(end) <= _seconds(start):
+            raise ResourceFormatError(f"{where}: bitiş başlangıçtan önce: {lines[0]}")
+        if cues and _seconds(start) < _seconds(cues[-1].start):
+            raise ResourceFormatError(f"{where}: altyazılar zaman sırasında değil: {lines[0]}")
+        cues.append(Cue(start, end, "\n".join(lines[1:]).strip()))
+    if not cues:
+        raise ResourceFormatError(f"{where}: hiç altyazı yok")
+    return cues
+
+
+def subtitle_path(resource_id: str, directory: Path | None = None) -> Path:
+    return (directory or DEFAULT_SUBTITLES_DIR) / f"{resource_id}.tr.vtt"
+
+
+def load_subtitles(catalog: Catalog, directory: Path | None = None) -> dict[str, list[Cue]]:
+    """Turkish cues for every video with ``turkish: subtitles``; files must exist and parse."""
+    out = {}
+    for r in catalog.resources:
+        if r.turkish == "subtitles":
+            path = subtitle_path(r.id, directory)
+            if not path.exists():
+                raise ResourceFormatError(f"kaynak '{r.id}': altyazı dosyası yok: {path.name}")
+            out[r.id] = parse_vtt(path.read_text(encoding="utf-8"), path.name)
+    return out
