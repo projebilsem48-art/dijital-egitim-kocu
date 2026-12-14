@@ -45,6 +45,7 @@ def _cmd_order(args: argparse.Namespace) -> int:
 
 def _cmd_site(args: argparse.Namespace) -> int:
     from koc.curricula import CurriculumFormatError
+    from koc.resources import ResourceFormatError
     from koc.site import build_site
 
     try:
@@ -52,6 +53,9 @@ def _cmd_site(args: argparse.Namespace) -> int:
         index = build_site(lmap, args.out)
     except CurriculumFormatError as e:
         print(f"Hata: öğretim programı dosyası geçersiz: {e}", file=sys.stderr)
+        return 1
+    except ResourceFormatError as e:
+        print(f"Hata: kaynak havuzu geçersiz: {e}", file=sys.stderr)
         return 1
     except FileNotFoundError as e:
         print(f"Hata: harita dosyası bulunamadı: {e.filename}", file=sys.stderr)
@@ -64,6 +68,67 @@ def _cmd_site(args: argparse.Namespace) -> int:
         print(f"Hata: harita geçersiz: {e}", file=sys.stderr)
         return 1
     print(f"Site üretildi: {index}")
+    return 0
+
+
+KIND_LABELS = {"video": "Videolar", "text": "Yazılı kaynaklar"}
+LEVEL_LABELS = {"sezgisel": "formülsüz", "formüllü": "formüllü", "ileri": "ileri düzey"}
+
+
+def _cmd_recommend(args: argparse.Namespace) -> int:
+    from koc.rank.scorer import SIGNAL_LABELS, load_config, recommend
+    from koc.resources import ResourceFormatError, load_catalog, validate_resources
+
+    try:
+        lmap = load_map(args.map, maps_dir=args.maps_dir)
+        catalog = load_catalog(lmap.id)
+        validate_resources(lmap, catalog)
+        step = lmap.step(args.step)
+    except FileNotFoundError as e:
+        print(f"Hata: dosya bulunamadı: {e.filename}", file=sys.stderr)
+        return 2
+    except KeyError:
+        print(f"Hata: haritada {args.step} numaralı adım yok", file=sys.stderr)
+        return 1
+    except (ResourceFormatError, MapFormatError, MapValidationError, yaml.YAMLError) as e:
+        print(f"Hata: {e}", file=sys.stderr)
+        return 1
+    config = load_config()
+    print(f"Adım {step.id}: {step.title}")
+    for kind in ("video", "text"):
+        recs = recommend(step, catalog, kind, config)
+        print(f"\n{KIND_LABELS[kind]} ({len(recs)})")
+        if not recs:
+            print("  Bu adım için uygun kaynak bulunamadı.")
+        for n, rec in enumerate(recs, 1):
+            r = rec.resource
+            plat = catalog.platform(r)
+            print(f"  {n}. {r.title} — {plat.name} [{r.language}, {LEVEL_LABELS[r.level]}]"
+                  f"  puan {rec.score:.2f}")
+            print(f"     {r.url or 'basılı kitap'}")
+            if args.why:
+                for key, part in rec.contributions.items():
+                    print(f"       {SIGNAL_LABELS[key]}: {getattr(rec.features, key):.2f}"
+                          f" × ağırlık = {part:.3f}")
+                if not rec.features.popularity_known:
+                    print("       (popülerlik verisi yok: nötr 0,5 kullanıldı)")
+                if rec.repeats:
+                    print(f"       (aynı yayıncıdan önceki {rec.repeats} öneri: çeşitlilik indirimi)")
+    return 0
+
+
+def _cmd_popularity(args: argparse.Namespace) -> int:
+    import json
+
+    from koc.resources import load_catalog, popularity_path
+    from koc.sources.openalex import snapshot
+
+    catalog = load_catalog(args.map)
+    data = snapshot(list(catalog.resources), refresh=args.refresh)
+    path = popularity_path(args.map)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                    encoding="utf-8")
+    print(f"{len(data)} kaynağın atıf verisi yazıldı: {path}")
     return 0
 
 
@@ -91,6 +156,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_site.add_argument("--out", type=Path, default=Path("_site"),
                         help="çıktı dizini (varsayılan: _site)")
     p_site.set_defaults(func=_cmd_site)
+
+    p_rec = sub.add_parser("recommend", help="Bir adım için 3 video ve 3 yazılı kaynak öner")
+    p_rec.add_argument("--map", default="black_holes",
+                       help="harita adı (data/maps/<ad>.yaml) veya YAML yolu")
+    p_rec.add_argument("--maps-dir", type=Path, default=None,
+                       help="harita dizini (varsayılan: data/maps)")
+    p_rec.add_argument("--step", type=int, required=True, help="adım numarası")
+    p_rec.add_argument("--why", action="store_true",
+                       help="her öneri için sinyal dökümünü göster (neden bu kaynak?)")
+    p_rec.set_defaults(func=_cmd_recommend)
+
+    p_pop = sub.add_parser("popularity",
+                           help="Yazılı kaynakların atıf verisini OpenAlex'ten güncelle (ağ gerekir)")
+    p_pop.add_argument("--map", default="black_holes", help="harita kimliği")
+    p_pop.add_argument("--refresh", action="store_true", help="önbelleği yok say")
+    p_pop.set_defaults(func=_cmd_popularity)
     return parser
 
 

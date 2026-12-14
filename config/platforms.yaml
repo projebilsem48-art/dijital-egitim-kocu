@@ -1,0 +1,113 @@
+# Publishers / platforms that recommended resources may come from.
+#
+# Admission rules (checked by koc.resources.validate_resources):
+#   * Videos may only come from a publisher with `video: true`. Such a
+#     publisher must be a public body or a non-profit (`nonprofit: true`) and
+#     must show no advertising on the page we link to (`ads: false`).
+#   * We never embed players (no iframes): the site links to the publisher's
+#     own page, so no third-party player or tracker loads on our site.
+#   * Written sources may also come from journals and book publishers.
+#
+# `trust` is the source trust signal in [0, 1]. Scores are provisional until
+# calibrated against the expert gold set (see CLAUDE.md section 7).
+# `owner` and `why` are user-facing (Turkish).
+
+khan-academy:
+  name: Khan Academy
+  domains: [khanacademy.org]
+  owner: "Kâr amacı gütmeyen eğitim kuruluşu (ABD)"
+  why: "Reklamsız, ücretsiz; videolar Khan Academy'nin kendi sayfasında izlenir."
+  nonprofit: true
+  ads: false
+  video: true
+  trust: 0.9
+
+nasa:
+  name: NASA
+  domains: [nasa.gov]
+  owner: "ABD Ulusal Havacılık ve Uzay Dairesi (kamu kurumu)"
+  why: "Kamu kurumu; reklamsız. Görselleştirmeler bilim insanlarıyla birlikte hazırlanır."
+  nonprofit: true
+  ads: false
+  video: true
+  trust: 0.95
+
+eso:
+  name: ESO
+  domains: [eso.org]
+  owner: "Avrupa Güney Gözlemevi (hükümetlerarası kuruluş)"
+  why: "Reklamsız. 2020 Nobel'ine konu olan gözlemleri yapan ekiplerden birinin gözlemevi."
+  nonprofit: true
+  ads: false
+  video: true
+  trust: 0.95
+
+esa:
+  name: ESA
+  domains: [esa.int]
+  owner: "Avrupa Uzay Ajansı (hükümetlerarası kuruluş)"
+  why: "Reklamsız; Avrupa'nın uzay bilimi görevlerini yürüten ajansın kendi sayfası."
+  nonprofit: true
+  ads: false
+  video: true
+  trust: 0.95
+
+ligo:
+  name: LIGO Laboratuvarı
+  domains: [ligo.caltech.edu]
+  owner: "Caltech ve MIT tarafından işletilen, NSF destekli laboratuvar"
+  why: "Kütle çekim dalgalarını ilk kez algılayan laboratuvarın kendi sayfası; reklamsız."
+  nonprofit: true
+  ads: false
+  video: true
+  trust: 0.95
+
+tubitak-bilim-genc:
+  name: TÜBİTAK Bilim Genç
+  domains: [bilimgenc.tubitak.gov.tr]
+  owner: "TÜBİTAK (kamu kurumu)"
+  why: "Gençler için Türkçe bilim yayını; reklamsız."
+  nonprofit: true
+  ads: false
+  video: true
+  trust: 0.95
+
+nobel:
+  name: Nobel Ödülü
+  domains: [nobelprize.org]
+  owner: "Nobel Vakfı (kâr amacı gütmeyen)"
+  why: "Ödül komitesinin resmî açıklamaları; reklamsız."
+  nonprofit: true
+  ads: false
+  video: false
+  trust: 0.95
+
+aps:
+  name: American Physical Society
+  domains: [journals.aps.org]
+  owner: "Kâr amacı gütmeyen bilim derneği (Physical Review dergileri)"
+  why: "Hakemli fizik dergisi."
+  nonprofit: true
+  ads: false
+  video: false
+  trust: 0.9
+
+aas-iop:
+  name: AAS / IOP Publishing
+  domains: [iopscience.iop.org]
+  owner: "Amerikan Astronomi Derneği ve Institute of Physics"
+  why: "Hakemli astronomi ve fizik eğitimi dergileri."
+  nonprofit: true
+  ads: false
+  video: false
+  trust: 0.9
+
+book:
+  name: Basılı kitap
+  domains: []
+  owner: "Ticari yayınevi"
+  why: "Kütüphanelerde bulunabilen, alanında tanınmış popüler bilim kitabı."
+  nonprofit: false
+  ads: false
+  video: false
+  trust: 0.75

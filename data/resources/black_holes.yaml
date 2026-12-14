@@ -1,0 +1,628 @@
+# Candidate pool of videos and written sources for the black holes pilot map.
+#
+# Every URL was opened and its title checked on the `checked` date (Khan
+# Academy and NASA Space Math pages through a search index, because their
+# sites refuse automated requests). We only LINK to these pages: nothing is
+# copied, embedded or used to train or prompt a model.
+#
+# Fields
+#   kind       video | text
+#   format     video | article | guide | paper | review | book | proceedings
+#   publisher  key in config/platforms.yaml (videos: ad-free non-profit only)
+#   level      sezgisel (no formulas) | formüllü (school maths) | ileri (research level)
+#   steps      step id -> curator relevance: 3 core, 2 useful, 1 related
+#              (baseline until embedding similarity is in place)
+#   language   ISO 639-1 code of the main text / narration
+#   license    licence or terms of the linked page (we link, we do not copy)
+#   doi / openalex   used by `koc popularity` to fetch citation data
+#   note       one-line Turkish description shown to students
+
+checked: "2026-12-14"
+
+resources:
+
+# --- videos --------------------------------------------------------------------
+
+- id: v-khan-newton
+  kind: video
+  format: video
+  title: "Introduction to Newton's law of gravitation"
+  publisher: khan-academy
+  url: https://www.khanacademy.org/science/physics/centripetal-force-and-gravitation/gravity-newtonian/v/introduction-to-newton-s-law-of-gravitation
+  language: en
+  level: formüllü
+  steps: {1: 3}
+  license: "Khan Academy kullanım şartları (bağlantı verilir)"
+  note: "Newton'un evrensel kütle çekim yasası: kütle ve uzaklık çekimi nasıl değiştirir?"
+
+- id: v-khan-black-holes
+  kind: video
+  format: video
+  title: "Black holes"
+  publisher: khan-academy
+  url: https://www.khanacademy.org/science/cosmology-and-astronomy/stellar-life-topic/stellar-life-death-tutorial/v/black-holes
+  language: en
+  level: sezgisel
+  steps: {3: 3, 2: 2, 1: 2}
+  license: "Khan Academy kullanım şartları (bağlantı verilir)"
+  note: "Çöken bir yıldızdan ışığın bile kaçamadığı bir cisme: kara deliğin temel fikri."
+
+- id: v-khan-massive-stars
+  kind: video
+  format: video
+  title: "Lifecycle of massive stars"
+  publisher: khan-academy
+  url: https://www.khanacademy.org/science/cosmology-and-astronomy/stellar-life-topic/stellar-life-death-tutorial/v/lifecycle-of-massive-stars
+  language: en
+  level: sezgisel
+  steps: {2: 3}
+  license: "Khan Academy kullanım şartları (bağlantı verilir)"
+  note: "Büyük kütleli bir yıldız demire kadar nasıl yakar, sonra neden çöker?"
+
+- id: v-khan-supernova
+  kind: video
+  format: video
+  title: "Supernova (supernovae)"
+  publisher: khan-academy
+  url: https://www.khanacademy.org/science/cosmology-and-astronomy/stellar-life-topic/stellar-life-death-tutorial/v/supernova-supernovae
+  language: en
+  level: sezgisel
+  steps: {2: 3}
+  license: "Khan Academy kullanım şartları (bağlantı verilir)"
+  note: "Süpernova patlaması ve geride kalan çekirdek: nötron yıldızı mı, kara delik mi?"
+
+- id: v-khan-dwarfs
+  kind: video
+  format: video
+  title: "White and black dwarfs"
+  publisher: khan-academy
+  url: https://www.khanacademy.org/science/cosmology-and-astronomy/stellar-life-topic/stellar-life-death-tutorial/v/white-and-black-dwarfs
+  language: en
+  level: sezgisel
+  steps: {2: 2}
+  license: "Khan Academy kullanım şartları (bağlantı verilir)"
+  note: "Güneş gibi yıldızların sonu: beyaz cüce. Güneş neden kara delik olmaz?"
+
+- id: v-khan-quasars
+  kind: video
+  format: video
+  title: "Quasars"
+  publisher: khan-academy
+  url: https://www.khanacademy.org/science/cosmology-and-astronomy/stellar-life-topic/quasars/v/quasars
+  language: en
+  level: sezgisel
+  steps: {4: 2}
+  license: "Khan Academy kullanım şartları (bağlantı verilir)"
+  note: "Dev kara deliklerin çevresindeki parlak diskler: kara deliği ışığıyla değil, çevresiyle görürüz."
+
+- id: v-khan-bjc-relativity
+  kind: video
+  format: video
+  title: "Special and general relativity (Breakthrough Junior Challenge 2015)"
+  publisher: khan-academy
+  url: https://www.khanacademy.org/college-careers-more/bjc/2015-challenge/2015-physics/v/bjc-general-relativity
+  language: en
+  level: sezgisel
+  steps: {5: 3}
+  license: "Khan Academy kullanım şartları (bağlantı verilir)"
+  note: "Bir lise öğrencisinin yarışma videosu: özel ve genel göreliliğe kısa, sade bir giriş."
+
+- id: v-khan-orbit-speed
+  kind: video
+  format: video
+  title: "Space station speed in orbit"
+  publisher: khan-academy
+  url: https://www.khanacademy.org/science/physics/newton-gravitation/gravity-newtonian/v/space-station-speed-in-orbit
+  language: en
+  level: formüllü
+  steps: {1: 2}
+  license: "Khan Academy kullanım şartları (bağlantı verilir)"
+  note: "Yörüngede kalmak için gereken hızı hesaplar; kaçış hızı bunun yaklaşık 1,4 katıdır."
+
+- id: v-nasa-not
+  kind: video
+  format: video
+  title: "Black Hole 101: What a Black Hole is NOT"
+  publisher: nasa
+  url: https://science.nasa.gov/resource/black-hole-101-what-a-black-hole-is-not/
+  language: en
+  level: sezgisel
+  steps: {7: 3, 3: 2}
+  license: "NASA medya kullanım kuralları (genelde kamu malı)"
+  note: "Kısa ve esprili: kara delik bir 'kozmik süpürge' ya da başka evrene kapı değildir."
+
+- id: v-nasa-scale
+  kind: video
+  format: video
+  title: "NASA Animation Sizes Up the Universe's Biggest Black Holes"
+  publisher: nasa
+  url: https://science.nasa.gov/svs/nasa-animation-sizes-up-the-universes-biggest-black-holes/
+  language: en
+  level: sezgisel
+  steps: {3: 3, 7: 1}
+  license: "NASA medya kullanım kuralları (genelde kamu malı)"
+  note: "Dev kara delikleri Güneş Sistemi ile karşılaştıran ölçek animasyonu."
+
+- id: v-nasa-disk
+  kind: video
+  format: video
+  title: "Black Hole Accretion Disk Visualization"
+  publisher: nasa
+  url: https://science.nasa.gov/svs/black-hole-accretion-disk-visualization/
+  language: en
+  level: sezgisel
+  steps: {4: 3, 5: 2}
+  license: "NASA medya kullanım kuralları (genelde kamu malı)"
+  note: "Bir kara deliğin çevresindeki diskin, bükülen ışık yüzünden nasıl göründüğünü gösterir."
+
+- id: v-nasa-plunge
+  kind: video
+  format: video
+  title: "Beyond the Brink: Tracking a Simulated Plunge into a Black Hole"
+  publisher: nasa
+  url: https://science.nasa.gov/svs/beyond-the-brink-tracking-a-simulated-plunge-into-a-black-hole/
+  language: en
+  level: sezgisel
+  steps: {5: 3, 3: 2, 7: 2}
+  license: "NASA medya kullanım kuralları (genelde kamu malı)"
+  note: "Süper bilgisayar simülasyonu: olay ufkuna doğru düşen bir kamera ne görür?"
+
+- id: v-nasa-gw
+  kind: video
+  format: video
+  title: "Gravitational Waves from Black Holes"
+  publisher: nasa
+  url: https://science.nasa.gov/svs/gravitational-waves-from-black-holes/
+  language: en
+  level: sezgisel
+  steps: {6: 3}
+  license: "NASA medya kullanım kuralları (genelde kamu malı)"
+  note: "Birbirinin çevresinde dönen kara deliklerin uzay-zamanda oluşturduğu dalgalar."
+
+- id: v-eso-esocast121
+  kind: video
+  format: video
+  title: "ESOcast 121 Light: Star orbiting supermassive black hole suggests Einstein is right"
+  publisher: eso
+  url: https://www.eso.org/public/videos/esocast121a/
+  language: en
+  level: sezgisel
+  steps: {4: 3, 5: 2}
+  license: "CC BY 4.0 (ESO)"
+  note: "Gökadamızın merkezindeki kara deliğin çevresinde dolanan S2 yıldızı."
+
+- id: v-eso-orbits
+  kind: video
+  format: video
+  title: "Simulation of the orbits of stars around the black hole at the centre of the Milky Way"
+  publisher: eso
+  url: https://www.eso.org/public/videos/eso1825f/
+  language: en
+  level: sezgisel
+  steps: {4: 3, 1: 1}
+  license: "CC BY 4.0 (ESO)"
+  note: "Görünmeyen bir kütlenin çevresinde dolanan yıldızlar: 2020 Nobel'inin gözlemleri."
+
+- id: v-eso-precession
+  kind: video
+  format: video
+  title: "Another artist's impression of S2's precession effect"
+  publisher: eso
+  url: https://www.eso.org/public/videos/eso2006g/
+  language: en
+  level: sezgisel
+  steps: {5: 3, 7: 1}
+  license: "CC BY 4.0 (ESO)"
+  note: "S2'nin yörüngesi kapanmıyor, gül deseni çiziyor: Einstein'ın öngördüğü sapma."
+
+- id: v-ligo-concept
+  kind: video
+  format: video
+  title: "Gravitational Waves (artist's concept)"
+  publisher: ligo
+  url: https://www.ligo.caltech.edu/video/gravitational-waves
+  language: en
+  level: sezgisel
+  steps: {6: 3, 5: 2}
+  license: "LIGO Laboratuvarı görsel kullanım kuralları (bağlantı verilir)"
+  note: "Kütle çekim dalgalarının uzay-zamanda yayılmasının canlandırması."
+
+- id: v-ligo-sxs
+  kind: video
+  format: video
+  title: "Black Hole Waves Simulation"
+  publisher: ligo
+  url: https://www.ligo.caltech.edu/video/ligo20160211v4
+  language: en
+  level: sezgisel
+  steps: {6: 3}
+  license: "LIGO Laboratuvarı görsel kullanım kuralları (bağlantı verilir)"
+  note: "GW150914'ün simülasyonu: uzayı gerip sıkıştıran dalgalar ve 'cıvıltı'."
+
+- id: v-ligo-sound
+  kind: video
+  format: video
+  title: "The Sound of Two Black Holes Colliding"
+  publisher: ligo
+  url: https://www.ligo.caltech.edu/video/ligo20160211v2
+  language: en
+  level: sezgisel
+  steps: {6: 2}
+  license: "LIGO Laboratuvarı görsel kullanım kuralları (bağlantı verilir)"
+  note: "Dalga sinyalinin sese çevrilmiş hâli: kara delikler yaklaştıkça frekans artar."
+
+- id: v-ligo-gw250114
+  kind: video
+  format: video
+  title: "GW250114 animation"
+  publisher: ligo
+  url: https://www.ligo.caltech.edu/video/ligo20250910v3
+  language: en
+  level: sezgisel
+  steps: {7: 3, 6: 2}
+  license: "LIGO Laboratuvarı görsel kullanım kuralları (bağlantı verilir)"
+  note: "Bugüne kadarki en net birleşme sinyali GW250114 ve Hawking'in alan teoremi."
+
+- id: v-esa-gw
+  kind: video
+  format: video
+  title: "Gravitational waves"
+  publisher: esa
+  url: https://www.esa.int/spaceinvideos/Videos/2015/09/Gravitational_waves
+  language: en
+  level: sezgisel
+  steps: {6: 3, 5: 1}
+  license: "ESA kullanım şartları (bağlantı verilir)"
+  note: "ESA anlatımıyla kütle çekim dalgaları ve uzay-zaman."
+
+# --- written sources -------------------------------------------------------------
+
+- id: t-bg-kurtulma
+  kind: text
+  format: article
+  title: "Kurtulma Hızı Nedir?"
+  publisher: tubitak-bilim-genc
+  url: https://bilimgenc.tubitak.gov.tr/makale/kurtulma-hizi-nedir
+  language: tr
+  level: sezgisel
+  year: 2014
+  steps: {1: 3}
+  license: "TÜBİTAK Bilim Genç (bağlantı verilir)"
+  note: "Bir gök cisminin çekiminden kurtulmak için gereken hız neye bağlıdır?"
+
+- id: t-nasa-spacemath-escape
+  kind: text
+  format: guide
+  title: "Space Math: Gravity and Escape Speed"
+  publisher: nasa
+  url: https://spacemath.gsfc.nasa.gov/weekly/10Page61.pdf
+  language: en
+  level: formüllü
+  steps: {1: 3}
+  license: "NASA eğitim materyali (genelde kamu malı)"
+  note: "Kaçış hızını formülle hesaplatan kısa NASA çalışma kâğıdı (Dünya için ~11,2 km/s)."
+
+- id: t-bg-isik
+  kind: text
+  format: article
+  title: "Işık Kütlesizse Neden Kütleçekiminden Etkileniyor?"
+  publisher: tubitak-bilim-genc
+  url: https://bilimgenc.tubitak.gov.tr/makale/isik-kutlesizse-neden-kutlecekiminden-etkileniyor
+  language: tr
+  level: sezgisel
+  year: 2015
+  steps: {5: 3, 1: 2}
+  license: "TÜBİTAK Bilim Genç (bağlantı verilir)"
+  note: "Kütlesi olmayan ışık neden bükülür? Newton'dan Einstein'a geçiş."
+
+- id: t-bg-yildiz
+  kind: text
+  format: article
+  title: "Yıldız Oluşum Süreci"
+  publisher: tubitak-bilim-genc
+  url: https://bilimgenc.tubitak.gov.tr/makale/yildiz-olusum-sureci
+  language: tr
+  level: sezgisel
+  steps: {2: 3}
+  license: "TÜBİTAK Bilim Genç (bağlantı verilir)"
+  note: "Yıldızlar nasıl doğar, hangi kütlede beyaz cüce, nötron yıldızı ya da kara delik olur?"
+
+- id: t-nasa-stars
+  kind: text
+  format: article
+  title: "Stars"
+  publisher: nasa
+  url: https://science.nasa.gov/universe/stars/
+  language: en
+  level: sezgisel
+  steps: {2: 3}
+  license: "NASA medya kullanım kuralları (genelde kamu malı)"
+  note: "Yıldızların doğumundan ölümüne; demir çekirdeğin çöküşü, süpernova ve geride kalan kara delik."
+
+- id: t-nasa-black-holes
+  kind: text
+  format: article
+  title: "Black Holes"
+  publisher: nasa
+  url: https://science.nasa.gov/universe/black-holes/
+  language: en
+  level: sezgisel
+  steps: {3: 3, 2: 2, 4: 2, 7: 2}
+  license: "NASA medya kullanım kuralları (genelde kamu malı)"
+  note: "NASA'nın kara delik rehberi: türleri, oluşumu ve gözlemleri."
+
+- id: t-bg-buyukluk
+  kind: text
+  format: article
+  title: "Bir Kara Delik Ne Kadar Büyük Olabilir?"
+  publisher: tubitak-bilim-genc
+  url: https://bilimgenc.tubitak.gov.tr/makale/bir-kara-delik-ne-kadar-buyuk-olabilir
+  language: tr
+  level: sezgisel
+  year: 2023
+  steps: {3: 3, 7: 2}
+  license: "TÜBİTAK Bilim Genç (bağlantı verilir)"
+  note: "Kara deliklerin kütlesi için bir üst sınır var mı?"
+
+- id: t-bg-dusmek
+  kind: text
+  format: article
+  title: "Karadeliğe Düşmek"
+  publisher: tubitak-bilim-genc
+  url: https://bilimgenc.tubitak.gov.tr/makale/karadelige-dusmek
+  language: tr
+  level: sezgisel
+  year: 2016
+  steps: {3: 2, 5: 2, 7: 2}
+  license: "TÜBİTAK Bilim Genç (bağlantı verilir)"
+  note: "Olay ufku nedir, onu geçen bir cisme ne olur?"
+
+- id: t-nasa-safety-card
+  kind: text
+  format: guide
+  title: "Black Hole Safety Information Card"
+  publisher: nasa
+  url: https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013322/black_hole_safety_brochure_web_final.pdf
+  language: en
+  level: sezgisel
+  steps: {7: 2, 4: 2}
+  license: "NASA medya kullanım kuralları (genelde kamu malı)"
+  note: "Esprili 'güvenlik kartı': kara deliği nasıl fark ederiz, gerçekte ne kadar tehlikeli?"
+
+- id: t-nobel-2020-popular
+  kind: text
+  format: article
+  title: "The Nobel Prize in Physics 2020 — Popular science background"
+  publisher: nobel
+  url: https://www.nobelprize.org/prizes/physics/2020/popular-information/
+  language: en
+  level: sezgisel
+  year: 2020
+  steps: {4: 3, 3: 2, 7: 2}
+  license: "© Nobel Prize Outreach (bağlantı verilir)"
+  note: "Penrose, Genzel ve Ghez: kara deliklerin kuramı ve gökadamızın merkezindeki dev kütle."
+
+- id: t-nobel-2020-advanced
+  kind: text
+  format: review
+  title: "Scientific Background on the Nobel Prize in Physics 2020"
+  publisher: nobel
+  url: https://www.nobelprize.org/uploads/2020/10/advanced-physicsprize2020.pdf
+  language: en
+  level: ileri
+  year: 2020
+  steps: {5: 2, 7: 2, 4: 2}
+  license: "© Nobel Prize Outreach (bağlantı verilir)"
+  note: "Nobel komitesinin ayrıntılı bilimsel özeti; formüller ve kaynaklarla."
+
+- id: t-bg-gorelilik
+  kind: text
+  format: article
+  title: "Genel Görelilik Kuramı Nedir?"
+  publisher: tubitak-bilim-genc
+  url: https://bilimgenc.tubitak.gov.tr/makale/genel-gorelilik-kurami-nedir
+  language: tr
+  level: sezgisel
+  year: 2015
+  steps: {5: 3}
+  license: "TÜBİTAK Bilim Genç (bağlantı verilir)"
+  note: "Kütle çekimi bir kuvvet değil, uzayın eğriliği: genel göreliliğe Türkçe giriş."
+
+- id: t-einsteinian-physics-2017
+  kind: text
+  format: paper
+  title: "Teaching Einsteinian physics at schools: part 1, models and analogies for relativity"
+  authors: "T. Kaur, D. G. Blair, J. Moschilla, W. Stannard, M. Zadnik"
+  publisher: aas-iop
+  url: https://doi.org/10.1088/1361-6552/aa83e4
+  doi: 10.1088/1361-6552/aa83e4
+  language: en
+  level: formüllü
+  year: 2017
+  steps: {5: 3}
+  license: "Açık erişim (Physics Education, IOP)"
+  note: "Okulda eğri uzay-zamanı modeller ve benzetmelerle anlatan hakemli makale."
+
+- id: t-bg-gw-first
+  kind: text
+  format: article
+  title: "Kütleçekimsel Dalgalar İlk Kez Doğrudan Gözlemlendi"
+  publisher: tubitak-bilim-genc
+  url: https://bilimgenc.tubitak.gov.tr/makale/kutlecekimsel-dalgalar-ilk-kez-dogrudan-gozlemlendi
+  language: tr
+  level: sezgisel
+  year: 2016
+  steps: {6: 3}
+  license: "TÜBİTAK Bilim Genç (bağlantı verilir)"
+  note: "GW150914: iki kara deliğin birleşmesinden gelen ilk dalga sinyali."
+
+- id: t-bg-ligo-virgo
+  kind: text
+  format: article
+  title: "Uzaydaki Titreşimleri Tespit Eden Dedektörler: LIGO ve Virgo"
+  publisher: tubitak-bilim-genc
+  url: https://bilimgenc.tubitak.gov.tr/makale/uzaydaki-titresimleri-tespit-eden-dedektorler-ligo-ve-virgo
+  language: tr
+  level: sezgisel
+  year: 2019
+  steps: {6: 3}
+  license: "TÜBİTAK Bilim Genç (bağlantı verilir)"
+  note: "4 km'lik lazer kollarıyla bir protondan küçük titreşimleri nasıl ölçeriz?"
+
+- id: t-nobel-2017-popular
+  kind: text
+  format: article
+  title: "The Nobel Prize in Physics 2017 — Popular science background: Cosmic chirps"
+  publisher: nobel
+  url: https://www.nobelprize.org/prizes/physics/2017/popular-information/
+  language: en
+  level: sezgisel
+  year: 2017
+  steps: {6: 3}
+  license: "© Nobel Prize Outreach (bağlantı verilir)"
+  note: "Kütle çekim dalgalarının keşfi ve LIGO'nun hikâyesi."
+
+- id: t-gw150914
+  kind: text
+  format: paper
+  title: "Observation of Gravitational Waves from a Binary Black Hole Merger"
+  authors: "LIGO Scientific Collaboration ve Virgo Collaboration (B. P. Abbott ve ark.)"
+  publisher: aps
+  url: https://doi.org/10.1103/PhysRevLett.116.061102
+  doi: 10.1103/PhysRevLett.116.061102
+  language: en
+  level: ileri
+  year: 2016
+  steps: {6: 2, 7: 1}
+  license: "Açık erişim (Physical Review Letters)"
+  note: "GW150914 keşif makalesi: fizik tarihinin en çok atıf alan makalelerinden."
+
+- id: t-gw190521
+  kind: text
+  format: paper
+  title: "GW190521: A Binary Black Hole Merger with a Total Mass of 150 M⊙"
+  authors: "LIGO Scientific Collaboration ve Virgo Collaboration (R. Abbott ve ark.)"
+  publisher: aps
+  url: https://doi.org/10.1103/PhysRevLett.125.101102
+  doi: 10.1103/PhysRevLett.125.101102
+  language: en
+  level: ileri
+  year: 2020
+  steps: {6: 2, 7: 1}
+  license: "Açık erişim (Physical Review Letters)"
+  note: "Toplam 150 Güneş kütleli birleşme: ara kütleli kara deliklere bir ipucu."
+
+- id: t-bg-gw231123
+  kind: text
+  format: article
+  title: "En Büyük Kütleli Karadelik Birleşmesi Tespit Edildi"
+  publisher: tubitak-bilim-genc
+  url: https://bilimgenc.tubitak.gov.tr/makale/en-buyuk-kutleli-karadelik-birlesmesi-tespit-edildi
+  language: tr
+  level: sezgisel
+  year: 2025
+  steps: {7: 3, 6: 2}
+  license: "TÜBİTAK Bilim Genç (bağlantı verilir)"
+  note: "GW231123: yaklaşık 225 Güneş kütleli kara delik ve 300'e yakın birleşme gözlemi."
+
+- id: t-gw250114
+  kind: text
+  format: paper
+  title: "GW250114: Testing Hawking's Area Law and the Kerr Nature of Black Holes"
+  authors: "LIGO Scientific, Virgo ve KAGRA Collaborations"
+  publisher: aps
+  url: https://doi.org/10.1103/kw5g-d732
+  doi: 10.1103/kw5g-d732
+  language: en
+  level: ileri
+  year: 2025
+  steps: {7: 3}
+  license: "Physical Review Letters (bağlantı verilir)"
+  note: "Hawking'in alan teoreminin bugüne kadarki en güçlü gözlemsel testi."
+
+- id: t-eht-2019
+  kind: text
+  format: paper
+  title: "First M87 Event Horizon Telescope Results. I. The Shadow of the Supermassive Black Hole"
+  authors: "Event Horizon Telescope Collaboration"
+  publisher: aas-iop
+  url: https://doi.org/10.3847/2041-8213/ab0ec7
+  doi: 10.3847/2041-8213/ab0ec7
+  language: en
+  level: ileri
+  year: 2019
+  steps: {4: 2, 7: 1}
+  license: "Açık erişim (The Astrophysical Journal Letters)"
+  note: "Bir kara deliğin ilk görüntüsünü duyuran makale (M87*, 2019)."
+
+- id: t-genzel-2010
+  kind: text
+  format: review
+  title: "The Galactic Center massive black hole and nuclear star cluster"
+  authors: "R. Genzel, F. Eisenhauer, S. Gillessen"
+  publisher: aps
+  url: https://doi.org/10.1103/RevModPhys.82.3121
+  doi: 10.1103/RevModPhys.82.3121
+  language: en
+  level: ileri
+  year: 2010
+  steps: {4: 2}
+  license: "Reviews of Modern Physics (bağlantı verilir)"
+  note: "2020 Nobel sahiplerinden Genzel'in gökadamızın merkezini anlatan derlemesi."
+
+- id: t-oppenheimer-snyder-1939
+  kind: text
+  format: paper
+  title: "On Continued Gravitational Contraction"
+  authors: "J. R. Oppenheimer, H. Snyder"
+  publisher: aps
+  url: https://doi.org/10.1103/PhysRev.56.455
+  doi: 10.1103/PhysRev.56.455
+  language: en
+  level: ileri
+  year: 1939
+  steps: {2: 2}
+  license: "Physical Review (bağlantı verilir)"
+  note: "Bir yıldızın sınırsız çöküşünü ilk kez hesaplayan tarihî makale."
+
+- id: b-hawking-brief-history
+  kind: text
+  format: book
+  title: "A Brief History of Time (Türkçesi: Zamanın Kısa Tarihi)"
+  authors: "Stephen Hawking"
+  publisher: book
+  openalex: W1602150772
+  language: en
+  level: sezgisel
+  year: 1988
+  steps: {3: 2, 5: 2, 7: 2}
+  license: "Telifli kitap (yalnızca künye verilir)"
+  note: "Kara delikler ve uzay-zaman üzerine en çok okunan popüler bilim kitaplarından."
+
+- id: b-thorne-time-warps
+  kind: text
+  format: book
+  title: "Black Holes and Time Warps: Einstein's Outrageous Legacy"
+  authors: "Kip S. Thorne"
+  publisher: book
+  openalex: W84720060
+  language: en
+  level: sezgisel
+  year: 1994
+  steps: {5: 3, 6: 2, 7: 2}
+  license: "Telifli kitap (yalnızca künye verilir)"
+  note: "2017 Nobel sahibi Thorne'dan kara deliklerin ve eğri uzay-zamanın tarihi."
+
+- id: b-hawking-brief-answers
+  kind: text
+  format: book
+  title: "Brief Answers to the Big Questions"
+  authors: "Stephen Hawking"
+  publisher: book
+  openalex: W3093349632
+  language: en
+  level: sezgisel
+  year: 2018
+  steps: {3: 2, 7: 2}
+  license: "Telifli kitap (yalnızca künye verilir)"
+  note: "Hawking'in son kitabı; 'Kara deliğin içinde ne var?' bölümü bu adıma uygun."

@@ -1,0 +1,62 @@
+{
+  "b-hawking-brief-answers": {
+    "cited_by": 146,
+    "fetched_at": "2026-12-14",
+    "percentile": 98,
+    "source": "OpenAlex (CC0)"
+  },
+  "b-hawking-brief-history": {
+    "cited_by": 794,
+    "fetched_at": "2026-12-14",
+    "percentile": 99,
+    "source": "OpenAlex (CC0)"
+  },
+  "b-thorne-time-warps": {
+    "cited_by": 209,
+    "fetched_at": "2026-12-14",
+    "percentile": 98,
+    "source": "OpenAlex (CC0)"
+  },
+  "t-eht-2019": {
+    "cited_by": 6589,
+    "fetched_at": "2026-12-14",
+    "percentile": 99,
+    "source": "OpenAlex (CC0)"
+  },
+  "t-einsteinian-physics-2017": {
+    "cited_by": 84,
+    "fetched_at": "2026-12-14",
+    "percentile": 96,
+    "source": "OpenAlex (CC0)"
+  },
+  "t-genzel-2010": {
+    "cited_by": 1540,
+    "fetched_at": "2026-12-14",
+    "percentile": 99,
+    "source": "OpenAlex (CC0)"
+  },
+  "t-gw150914": {
+    "cited_by": 19717,
+    "fetched_at": "2026-12-14",
+    "percentile": 99,
+    "source": "OpenAlex (CC0)"
+  },
+  "t-gw190521": {
+    "cited_by": 1764,
+    "fetched_at": "2026-12-14",
+    "percentile": 99,
+    "source": "OpenAlex (CC0)"
+  },
+  "t-gw250114": {
+    "cited_by": 356,
+    "fetched_at": "2026-12-14",
+    "percentile": 99,
+    "source": "OpenAlex (CC0)"
+  },
+  "t-oppenheimer-snyder-1939": {
+    "cited_by": 2568,
+    "fetched_at": "2026-12-14",
+    "percentile": 99,
+    "source": "OpenAlex (CC0)"
+  }
+}

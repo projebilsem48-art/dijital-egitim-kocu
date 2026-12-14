@@ -9,6 +9,7 @@ import pytest
 from koc.cli import main
 from koc.curricula import load_curricula
 from koc.maps import load_map
+from koc.resources import load_catalog
 from koc.maps.model import MapFormatError, parse_map
 from koc.site import (build_site, depths, map_json, reduced_edges, render_home, render_register,
                       render_sources)
@@ -74,7 +75,8 @@ def test_register_has_questions_and_fields(lmap):
 @pytest.mark.parametrize("name", ["index.html", "kayit.html", "kaynaklar.html"])
 def test_links_are_local_or_official_sources(site, name, curricula):
     official = {c.url for c in curricula.values()} | {
-        it.url for c in curricula.values() for it in c.items if it.url}
+        it.url for c in curricula.values() for it in c.items if it.url} | {
+        r.url for r in load_catalog("black_holes").resources if r.url}
     html = (site / name).read_text(encoding="utf-8")
     for tag in re.findall(r"<(?:a|link|script)\b[^>]*>", html):
         m = re.search(r'(?:href|src)="([^"]*)"', tag)
@@ -82,7 +84,7 @@ def test_links_are_local_or_official_sources(site, name, curricula):
             continue
         ref = m.group(1).replace("&amp;", "&")
         if ref.startswith("https://"):
-            # External links only to the official documents, opened safely.
+            # External links only to official documents or vetted resources, opened safely.
             assert ref.split("#")[0] in official, ref
             assert 'rel="noopener noreferrer"' in tag and 'target="_blank"' in tag, tag
             continue
@@ -90,6 +92,9 @@ def test_links_are_local_or_official_sources(site, name, curricula):
         target = ref.split("#")[0]
         if target:
             assert (site / target).is_file(), ref
+    # nothing third-party is embedded: no players, frames or media
+    for tag in ("<iframe", "<embed", "<object", "<video", "<audio", "<img"):
+        assert tag not in html.lower(), tag
     assert "<script" not in html.replace('<script type="application/json" id="map-data">', "") \
         .replace('<script src="assets/app.js" defer>', "")
 

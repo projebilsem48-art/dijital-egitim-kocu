@@ -9,9 +9,11 @@ Output (``_site/`` by default)::
     assets/app.js
     .nojekyll
 
-Only relative links and no third-party resources (the only external links are
-to official curriculum documents), so the site works under any Pages sub-path
-and sends nothing off the device. User-facing text is Turkish.
+Only relative links and no third-party resources, so the site works under any
+Pages sub-path and sends nothing off the device. External links (official
+curriculum documents, recommended videos and readings) open the publisher's
+own page in a new tab; no player or widget is embedded, so no third-party
+tracker or advert ever loads on this site. User-facing text is Turkish.
 """
 
 from __future__ import annotations
@@ -24,8 +26,11 @@ from pathlib import Path
 
 from koc.curricula import Curriculum, load_curricula, resolve, validate_official
 from koc.maps import LearningMap, Step, topological_order
+from koc.rank.scorer import SIGNAL_LABELS, Recommendation, load_config, recommend_map
+from koc.resources import Catalog, load_catalog, validate_resources
 
 Curricula = dict[str, Curriculum]
+Recs = dict[int, dict[str, list[Recommendation]]]
 
 ASSETS = ("style.css", "app.js")
 
@@ -242,6 +247,8 @@ def _layout(lmap: LearningMap, *, page: str, title: str, description: str, body:
 <p>Pilot sürüm · Profilin ve ilerlemen yalnızca bu cihazdaki tarayıcında saklanır.</p>
 <p>Öğrenme iskelesi resmî öğretim programlarına dayanır: <a href="kaynaklar.html">kaynaklar</a>.
 Harita <code>{source}</code> dosyasından üretilmiştir.</p>
+<p>Önerilen videolar ve okumalar yayıncılarının kendi sayfalarında açılır; sitemize video ya da reklam
+gömülmez. <a href="kaynaklar.html#oneriler">Öneriler nasıl seçiliyor?</a></p>
 </div></footer>
 <script type="application/json" id="map-data">{map_json(lmap)}</script>
 <script src="assets/app.js" defer></script>
@@ -291,7 +298,88 @@ def _official_block(step: Step, curricula: Curricula) -> str:
     )
 
 
-def _step_card(step: Step, curricula: Curricula) -> str:
+# --- recommendations -----------------------------------------------------------
+
+FORMAT_LABELS = {"video": "Video", "article": "Makale", "guide": "Rehber / çalışma kâğıdı",
+                 "paper": "Hakemli makale", "review": "Derleme", "book": "Kitap",
+                 "proceedings": "Konferans bildirisi"}
+LEVEL_LABELS = {"sezgisel": "formülsüz", "formüllü": "formüllü", "ileri": "ileri düzey"}
+LANG_LABELS = {"tr": "Türkçe", "en": "İngilizce"}
+KIND_HEADINGS = {"video": "Videolar", "text": "Okumalar"}
+
+
+def _pct(x: float) -> str:
+    return f"%{round(x * 100)}"
+
+
+def _why(rec: Recommendation, catalog: Catalog) -> str:
+    r = rec.resource
+    plat = catalog.platform(r)
+    rows = []
+    for key, part in rec.contributions.items():
+        value = getattr(rec.features, key)
+        rows.append(
+            f'<li><span>{SIGNAL_LABELS[key]}</span>'
+            f'<span class="bar" aria-hidden="true"><i style="width:{round(value * 100)}%"></i></span>'
+            f'<span class="val">{_pct(value)}</span></li>')
+    notes = [f"<strong>{escape(plat.name)}:</strong> {escape(plat.owner)}. {escape(plat.why)}"]
+    pop = r.popularity
+    if pop is not None:
+        pct = (f", yayın yılındaki yayınların %{pop.percentile}'inden fazla atıf"
+               if pop.percentile is not None else "")
+        notes.append(f"Atıf sayısı: {pop.cited_by:,}".replace(",", ".")
+                     + f"{pct} (OpenAlex, {escape(pop.fetched_at)}).")
+    else:
+        notes.append("Popülerlik verisi yok (web sayfaları ve videolar için atıf ölçülmüyor); "
+                     "bu sinyal nötr sayıldı.")
+    if rec.repeats:
+        notes.append("Aynı yayıncıdan önceki öneriler olduğu için çeşitlilik indirimi uygulandı.")
+    notes.append(f"Lisans / kullanım: {escape(r.license)}.")
+    return (f'<details class="why"><summary>Neden bu kaynak? · puan {rec.score:.2f}</summary>'
+            f'<ul class="signals">{"".join(rows)}</ul>'
+            f'{"".join(f"<p>{n}</p>" for n in notes)}</details>')
+
+
+def _rec_item(rec: Recommendation, catalog: Catalog) -> str:
+    r = rec.resource
+    plat = catalog.platform(r)
+    title = (f'<a href="{escape(r.url)}" {EXT}>{escape(r.title)}</a>' if r.url
+             else f'<cite>{escape(r.title)}</cite>')
+    meta = [plat.name, LANG_LABELS.get(r.language, r.language), LEVEL_LABELS[r.level],
+            FORMAT_LABELS[r.format]]
+    if r.year:
+        meta.append(str(r.year))
+    authors = f'<p class="rec-authors">{escape(r.authors)}</p>' if r.authors else ""
+    where = ('<p class="rec-authors">Basılı kitap: okul ya da halk kütüphanesinde arayabilirsin.</p>'
+             if not r.url else "")
+    return (f'<li class="rec">{title}{authors}'
+            f'<p class="rec-meta">{escape(" · ".join(meta))}</p>'
+            f'<p class="rec-note">{escape(r.note)}</p>{where}{_why(rec, catalog)}</li>')
+
+
+def _recs_block(step: Step, recs: Recs | None, catalog: Catalog | None, per_kind: int = 3) -> str:
+    if not recs or catalog is None:
+        return ""
+    by_kind = recs.get(step.id, {})
+    cols = []
+    for kind in ("video", "text"):
+        items = by_kind.get(kind, [])
+        few = ("" if len(items) >= per_kind else
+               f'<p class="few">Ölçütlerimize uyan yalnızca {len(items)} '
+               f'{"video" if kind == "video" else "yazılı kaynak"} bulundu.</p>')
+        cols.append(f'<div class="rec-col"><h4>{KIND_HEADINGS[kind]}</h4>'
+                    f'<ol class="rec-list">{"".join(_rec_item(r, catalog) for r in items)}</ol>'
+                    f'{few}</div>')
+    n_vid = len(by_kind.get("video", []))
+    n_txt = len(by_kind.get("text", []))
+    return (f'<details class="recs"><summary>Öneriler: {n_vid} video · {n_txt} okuma</summary>'
+            f'<p class="rec-hint">Bağlantılar yayıncının kendi sayfasında, yeni sekmede açılır. '
+            f'Hepsi reklamsız, kâr amacı gütmeyen ya da kamu kaynaklarıdır.</p>'
+            f'<div class="rec-cols">{"".join(cols)}</div></details>')
+
+
+def _step_card(step: Step, curricula: Curricula, recs: Recs | None = None,
+               catalog: Catalog | None = None) -> str:
     adv = " adv" if step.level else ""
     level = step.level or "14-18"
     goal = (f'<p class="goal">{escape(step.goal)}</p>' if step.goal
@@ -308,6 +396,7 @@ def _step_card(step: Step, curricula: Curricula) -> str:
         f'<span class="chip next" data-next-chip="{step.id}" hidden>Sıradaki adımın</span></h3>'
         f"{goal}<p class=\"meta\">{' · '.join(meta)}</p>"
         f"{_official_block(step, curricula)}"
+        f"{_recs_block(step, recs, catalog)}"
         f"</div>"
         f'<button type="button" class="done-toggle" data-toggle="{step.id}" '
         f'aria-pressed="false" hidden>Tamamladım</button>'
@@ -315,10 +404,15 @@ def _step_card(step: Step, curricula: Curricula) -> str:
     )
 
 
-def render_home(lmap: LearningMap, curricula: Curricula) -> str:
+def render_home(lmap: LearningMap, curricula: Curricula, catalog: Catalog | None = None,
+                config: dict | None = None) -> str:
     validate_official(lmap, curricula)
+    recs = None
+    if catalog is not None:
+        validate_resources(lmap, catalog)
+        recs = recommend_map(lmap, catalog, config or load_config())
     order = topological_order(lmap)
-    cards = "\n".join(_step_card(lmap.step(sid), curricula) for sid in order)
+    cards = "\n".join(_step_card(lmap.step(sid), curricula, recs, catalog) for sid in order)
     audience = f"{escape(lmap.audience)} yaş" if lmap.audience else ""
     body = f"""
 <section class="hero">
@@ -502,7 +596,54 @@ Bilmiyorsan “Emin değilim”i seç.</p>
 # --- sources page --------------------------------------------------------------
 
 
-def render_sources(lmap: LearningMap, curricula: Curricula) -> str:
+def _method_section(catalog: Catalog, config: dict) -> str:
+    used = {r.publisher for r in catalog.resources}
+    rows = []
+    for key in sorted(used, key=lambda k: (-catalog.platforms[k].trust, catalog.platforms[k].name)):
+        p = catalog.platforms[key]
+        kinds = sorted({FORMAT_LABELS[r.format] for r in catalog.resources if r.publisher == key})
+        rows.append(
+            f"<tr><th scope=\"row\">{escape(p.name)}</th><td>{escape(p.owner)}</td>"
+            f"<td>{'Hayır' if not p.ads else 'Evet'}</td><td>{escape(', '.join(kinds))}</td>"
+            f"<td>{_pct(p.trust)}</td></tr>")
+    weights = "".join(f"<li>{SIGNAL_LABELS[k]}: <strong>{_pct(w)}</strong></li>"
+                      for k, w in config["weights"].items())
+    n_vid = sum(r.kind == "video" for r in catalog.resources)
+    n_txt = len(catalog.resources) - n_vid
+    return f"""
+<section class="card doc" id="oneriler">
+<p class="eyebrow">Video ve okuma önerileri</p>
+<h2>Öneriler nasıl seçiliyor?</h2>
+<p class="sub">Her adım için {n_vid} video ve {n_txt} yazılı kaynaktan oluşan elle derlenmiş bir
+aday havuzundan en uygun 3 video ve 3 okuma seçilir. Bağlantılar en son {escape(catalog.checked)}
+tarihinde tek tek kontrol edildi.</p>
+<ul class="beyond-list">
+<li><strong>Videolar yalnızca reklamsız, kâr amacı gütmeyen ya da kamu kurumlarından gelir</strong>
+(ör. Khan Academy, NASA, ESO, LIGO). Videoyu siteye gömmüyoruz; bağlantı yayıncının kendi sayfasını
+açar, bu yüzden sitemizde hiçbir izleyici (tracker) ya da reklam yüklenmez.</li>
+<li><strong>Yazılı kaynaklar</strong>: popüler bilim makaleleri, hakemli makaleler, derlemeler ve
+kitaplar. 14-15 yaş adımlarında ileri düzey araştırma makaleleri önerilmez.</li>
+<li><strong>Popülerlik</strong>, yazılı kaynaklarda OpenAlex'ten alınan atıf sayısının yayın yılına
+göre yüzdeliğidir. Popülerlik eğitimsel kaliteyi tek başına göstermediği için düşük ağırlıklıdır.
+Videolar ve web sayfaları için atıf verisi olmadığından bu sinyal nötr sayılır.</li>
+<li>Aynı yayıncıdan gelen öneriler indirimli puanlanır; böylece üç öneri aynı anlatımı tekrarlamaz.</li>
+<li>Türkçe kaynaklar önceliklidir.</li>
+</ul>
+<h3>Puanın bileşenleri (geçici ağırlıklar)</h3>
+<ul class="beyond-list">{weights}</ul>
+<p class="sub">Ağırlıklar şimdilik elle verildi; uzmanların puanladığı altın küme hazır olunca
+veriyle öğrenilecek.</p>
+<h3>Yayıncılar</h3>
+<div class="table-wrap"><table class="pubs">
+<thead><tr><th scope="col">Yayıncı</th><th scope="col">Kim?</th><th scope="col">Reklam</th>
+<th scope="col">Önerilen türler</th><th scope="col">Güven</th></tr></thead>
+<tbody>{"".join(rows)}</tbody></table></div>
+</section>
+"""
+
+
+def render_sources(lmap: LearningMap, curricula: Curricula, catalog: Catalog | None = None,
+                   config: dict | None = None) -> str:
     validate_official(lmap, curricula)
     used: dict[str, list[int]] = {}
     for sid in topological_order(lmap):
@@ -557,6 +698,7 @@ değildir</strong>. Belgeler yalnızca alıntılanır ve bağlantıyla gösteril
 <p class="sub">Aşağıdaki konular incelenen programlarda geçmiyor; zenginleştirme olarak sunulur.</p>
 <ul class="beyond-list">{beyond}</ul>
 </section>
+{_method_section(catalog, config or load_config()) if catalog is not None else ""}
 """
     return _layout(
         lmap, page="sources",
@@ -569,9 +711,18 @@ değildir</strong>. Belgeler yalnızca alıntılanır ve bağlantıyla gösteril
 # --- build -------------------------------------------------------------------
 
 
-def build_site(lmap: LearningMap, out_dir: Path, curricula: Curricula | None = None) -> Path:
-    """Write the site into ``out_dir``; returns the path of ``index.html``."""
+def build_site(lmap: LearningMap, out_dir: Path, curricula: Curricula | None = None,
+               catalog: Catalog | None = None) -> Path:
+    """Write the site into ``out_dir``; returns the path of ``index.html``.
+
+    ``catalog`` defaults to ``data/resources/<map id>.yaml`` when that file exists.
+    """
     curricula = load_curricula() if curricula is None else curricula
+    if catalog is None:
+        try:
+            catalog = load_catalog(lmap.id)
+        except FileNotFoundError:
+            catalog = None
     validate_official(lmap, curricula)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "assets").mkdir(exist_ok=True)
@@ -580,8 +731,9 @@ def build_site(lmap: LearningMap, out_dir: Path, curricula: Curricula | None = N
         (out_dir / "assets" / name).write_text(
             (web / name).read_text(encoding="utf-8"), encoding="utf-8")
     index = out_dir / "index.html"
-    index.write_text(render_home(lmap, curricula), encoding="utf-8")
-    (out_dir / "kaynaklar.html").write_text(render_sources(lmap, curricula), encoding="utf-8")
+    index.write_text(render_home(lmap, curricula, catalog), encoding="utf-8")
+    (out_dir / "kaynaklar.html").write_text(render_sources(lmap, curricula, catalog),
+                                            encoding="utf-8")
     (out_dir / "kayit.html").write_text(render_register(lmap), encoding="utf-8")
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     return index
