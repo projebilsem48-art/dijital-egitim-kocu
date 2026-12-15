@@ -57,8 +57,9 @@ Her adım için 3 video ve 3 yazılı kaynak `data/resources/black_holes.yaml` a
 ## Uzman görüşü (Davis tekniği)
 
 Uzman görüş formu her maddeyi dört düzeyli Davis ölçeğiyle puanlatır: 4 Uygun, 3 Hafifçe gözden geçirilmeli,
-2 Ciddi olarak gözden geçirilmeli, 1 Uygun değil. Formda 98 madde vardır: B harita, C önerilen kaynaklar,
-D Türkçe altyazı, E etik, F kullanılabilirlik, G genel değerlendirme.
+2 Ciddi olarak gözden geçirilmeli, 1 Uygun değil. Form yaklaşık 5 sayfadır ve 42 madde içerir: B harita (9),
+C önerilen kaynaklar (14: her adımın 3 videosu ve 3 okuması ayrı birer madde), D Türkçe altyazı (4), E etik (5),
+F kullanılabilirlik (6), G genel değerlendirme (4).
 
 1. Boş şablon `data/gold/uzman_yanitlari.csv` dosyasındadır. Excel'de doğrudan açılır (`;` ayraçlı, UTF-8).
    Yeniden üretmek için `uv run koc kgi template --experts 3 --force` komutunu kullanın.
@@ -74,8 +75,9 @@ Madde KGİ = 4 ya da 3 veren uzman sayısı / puanlayan uzman sayısı. 0,80 ve 
 madde düzeltilir ya da çıkarılır (Davis, 1992). Bölüm KGİ'si madde KGİ'lerinin ortalamasıdır. 3 uzmanla
 çalışılırsa bir maddenin geçerli sayılması için üç uzmanın da 4 ya da 3 vermesi gerekir.
 
-C maddeleri adım ve kaynak kimliğini taşır; bu puanlar daha sonra nDCG@3 değerlendirmesinde altın küme olarak
-kullanılabilir. C numaraları o anki önerilerden üretilir. Öneriler değişirse şablon ile formdaki C tablosu
+C maddeleri adımı ve birlikte puanlanan üç kaynağın kimliğini taşır. Bu, adım başına öneri kalitesini ölçer;
+nDCG@3 için gereken kaynak başına puanlar ayrı bir altın küme çalışmasıyla toplanmalıdır. C maddeleri o anki
+önerilerden üretilir. Öneriler değişirse şablon ile formdaki C tablosu
 birlikte yenilenmelidir.
 
 Davis, L. L. (1992). Instrument review: Getting the most from a panel of experts. *Applied Nursing Research,

@@ -27,16 +27,17 @@ def test_form_items_match_the_form(items):
     counts = {}
     for it in items:
         counts[it.section] = counts.get(it.section, 0) + 1
-    assert counts == {"B": 13, "C": 42, "D": 17, "E": 9, "F": 11, "G": 6}
+    assert counts == {"B": 9, "C": 14, "D": 4, "E": 5, "F": 6, "G": 4}
     ids = [it.id for it in items]
-    assert len(ids) == len(set(ids)) == 98
+    assert len(ids) == len(set(ids)) == 42
     by_id = {it.id: it for it in items}
     assert by_id["B1"].step == 1 and by_id["B7"].step == 7
-    assert by_id["B10"].text.startswith("Seviye sorusu, adım 1")
-    # C items carry (step, resource) so expert ratings can later serve as the gold set
-    assert all(it.step and it.resource_id for it in items if it.section == "C")
-    assert by_id["C1"].resource_id == "v-khan-newton" and by_id["C1"].step == 1
-    assert by_id["C42"].step == 7
+    assert by_id["B9"].text.startswith("Seviye belirleme")
+    # two C items per step (videos, then readings), each naming the three resources it covers
+    assert [it.step for it in items if it.section == "C"] == [s for s in range(1, 8) for _ in (0, 1)]
+    assert all(len(it.resources) == 3 for it in items if it.section == "C")
+    assert by_id["C1"].text.startswith("Adım 1 videolar:") and "v-khan-newton" in by_id["C1"].resources
+    assert by_id["C2"].text.startswith("Adım 1 okumalar:")
 
 
 def test_template_round_trip(tmp_path, items):
@@ -125,7 +126,7 @@ def test_markdown_report():
 def test_cli_template_and_report(tmp_path, capsys):
     tpl = tmp_path / "gold" / "u.csv"
     assert main(["kgi", "template", "--out", str(tpl), "--experts", "2"]) == 0
-    assert "98 maddelik" in capsys.readouterr().out
+    assert "42 maddelik" in capsys.readouterr().out
     # refuses to overwrite a sheet that may already hold ratings
     assert main(["kgi", "template", "--out", str(tpl)]) == 1
     assert "--force" in capsys.readouterr().err

@@ -40,59 +40,39 @@ SECTIONS = {
     "G": "Genel değerlendirme",
 }
 
-# Fixed items of the form (sections B8-B9, D, E, F, G), worded as in the form.
-_B_EXTRA = ["Adımların sırası: harita basitten karmaşığa doğru ilerliyor.",
-            "Yaş ayrımı: 1-4. adımlar 14-15 yaş, 5-7. adımlar 16-18 yaş için uygun."]
+# Fixed items of the form (B8-B9, D, E, F, G), worded as in the form.
+_B_EXTRA = [
+    "Adımlar basitten karmaşığa doğru sıralanmış.",
+    "Seviye belirleme soruları (adım 1-4 için birer soru) doğru ve düzeye uygun.",
+]
 _D = [
-    "Altyazı: Black Hole 101: What Is a Black Hole? (NASA)",
-    "Altyazı: Black Hole 101: What a Black Hole is NOT (NASA)",
-    "Altyazı: Black Hole 101: How to Find a Black Hole (NASA)",
-    "Altyazı: NASA Animation Sizes Up the Universe's Biggest Black Holes (NASA)",
-    "Altyazı: Beyond the Brink: Tracking a Simulated Plunge into a Black Hole (NASA)",
-    "Altyazı: ESOcast 121 Light: Star orbiting supermassive black hole (ESO)",
-    "Açıklama: Simulation of the orbits of stars around the black hole at the centre of the Milky Way (ESO)",
-    "Açıklama: Another artist's impression of S2's precession effect (ESO)",
-    "Açıklama: Gravitational waves (ESA)",
-    "Açıklama: Gravitational Waves (artist's concept) (LIGO)",
-    "Açıklama: Gravitational Waves from Black Holes (NASA)",
-    "Açıklama: GW250114 animation (LIGO)",
-    "Açıklama: The Sound of Two Black Holes Colliding (LIGO)",
-    "Açıklama: Black Hole Waves Simulation (SXS, LIGO)",
-    "Açıklama: Black Hole Accretion Disk Visualization (NASA)",
-    "Güncelleme notu: How to Find a Black Hole (NASA, 2019) — Gaia BH1",
-    "Güncelleme notu: ESOcast 121 (ESO, 2017) — 2018 ve 2020 GRAVITY ölçümleri",
+    "6 NASA ve ESO videosunun Türkçe altyazısı anlam ve terim bakımından doğru.",
+    "Altyazılar okunabilir; dili akıcı, zamanlaması uygun.",
+    "Konuşmasız 9 animasyonun Türkçe açıklamaları doğru ve anlaşılır.",
+    "Eski iki videoya eklenen güncelleme notları doğru (Gaia BH1; 2018 ve 2020 GRAVITY ölçümleri).",
 ]
 _E = [
-    "Videolar yalnızca reklamsız, kâr amacı gütmeyen ya da kamu kurumlarından gelir.",
-    "Başka sitelerin oynatıcısı gömülmez; video yalnızca oynat'a basılınca yüklenir.",
-    "Sitede izleyici (tracker), reklam ve üçüncü taraf betik yoktur.",
-    "Öğrenci profili ve ilerlemesi yalnızca öğrencinin cihazında saklanır.",
-    "Kayıt formu gerçek ad, e-posta ya da telefon istemez.",
-    "Her kaynağın lisansı belirtilir; metinler kopyalanmaz, bağlantı verilir.",
-    "Çevirilerin resmî olmadığı her sayfada açıkça yazılır.",
-    "Her önerinin neden seçildiği (puan dökümü) öğrenciye gösterilir.",
-    "Uygulamadaki içerik, bağlantı ve görseller 14-18 yaş için uygundur.",
+    "Videolar yalnızca reklamsız, kâr amacı gütmeyen ya da kamu kaynaklarından geliyor; "
+    "sitede reklam ve izleyici yok.",
+    "Öğrenci verisi yalnızca öğrencinin cihazında kalıyor; kayıt gerçek ad, e-posta ya da "
+    "telefon istemiyor.",
+    "Kaynakların lisansı belirtiliyor; metinler kopyalanmıyor, bağlantı veriliyor.",
+    "Önerilerin neden seçildiği ve çevirilerin resmî olmadığı açıkça gösteriliyor.",
+    "İçerik, bağlantı ve görseller 14-18 yaş için uygun.",
 ]
 _F = [
-    "Öğrenme haritası (adımlar ve oklar) ilk bakışta anlaşılır.",
-    "Kayıt ve seviye belirleme soruları kısa ve kolaydır.",
-    "Öğrenci bir sonraki adımın hangisi olduğunu kolayca görür.",
-    "Öneriler bölümü düzenlidir ve kafa karıştırmaz.",
-    "\"Neden bu kaynak?\" açıklaması öğretmen ve öğrenci için anlaşılırdır.",
-    "Video oynatıcı sayfası ve Türkçe altyazı rahat kullanılır.",
-    "Uygulama telefonda rahat kullanılır.",
-    "Yazılar ve renkler okunaklıdır.",
-    "Uygulamanın dili 14-18 yaş öğrencilere uygundur.",
-    "Türkçe ve yabancı dildeki kaynakların dengesi uygundur.",
-    "Bir öğretmen bu uygulamayı derste ya da ödev olarak kullanabilir.",
+    "Öğrenme haritası ilk bakışta anlaşılıyor; öğrenci sıradaki adımı kolayca görüyor.",
+    "Kayıt ve seviye belirleme kısa ve kolay.",
+    "Öneriler bölümü ve \"Neden bu kaynak?\" açıklaması anlaşılır.",
+    "Video oynatıcı ve Türkçe altyazı rahat kullanılıyor.",
+    "Uygulama telefonda rahat kullanılıyor; yazılar okunaklı.",
+    "Dil 14-18 yaşa uygun; Türkçe ve yabancı kaynak dengesi yerinde.",
 ]
 _G = [
-    "Uygulamanın içeriği bilimsel olarak doğrudur.",
-    "İçerik basitten karmaşığa sıralanmıştır ve yaşa uygundur.",
-    "Önerilen kaynaklar genel olarak nitelikli ve güvenilirdir.",
-    "Uygulama, yabancı dil bilmeyen öğrenci için de erişilebilirdir.",
-    "Uygulama etik ve gizlilik açısından uygundur.",
-    "Uygulama özgündür ve topluma yarar sağlar.",
+    "İçerik bilimsel olarak doğru.",
+    "Uygulama pedagojik olarak uygun: basitten karmaşığa, yaşa uygun.",
+    "Uygulama yabancı dil bilmeyen öğrenci için de erişilebilir.",
+    "Uygulama özgün ve topluma yarar sağlıyor.",
 ]
 
 
@@ -105,7 +85,7 @@ class Item:
     id: str
     text: str
     step: int | None = None
-    resource_id: str | None = None
+    resources: tuple[str, ...] = ()  # C items: ids of the three resources rated together
 
     @property
     def section(self) -> str:
@@ -151,7 +131,11 @@ class Report:
 
 
 def form_items(lmap: LearningMap, catalog: Catalog, config: dict | None = None) -> list[Item]:
-    """Every item of the expert form, numbered exactly as in the form."""
+    """Every item of the expert form, numbered exactly as in the form.
+
+    Section C rates each step's three videos (or three readings) together, so
+    there are two C items per step.
+    """
     from koc.rank.scorer import load_config, recommend_map
 
     order = topological_order(lmap)
@@ -164,21 +148,18 @@ def form_items(lmap: LearningMap, catalog: Catalog, config: dict | None = None) 
     for text in _B_EXTRA:
         b += 1
         items.append(Item(f"B{b}", text))
-    for sid in order:
-        s = lmap.step(sid)
-        if s.placement is not None:
-            b += 1
-            items.append(Item(f"B{b}", f"Seviye sorusu, adım {s.id}: {s.placement.question}",
-                              step=s.id))
     recs = recommend_map(lmap, catalog, config or load_config())
     c = 0
     for sid in order:
         for kind in ("video", "text"):
-            for rec in recs.get(sid, {}).get(kind, []):
-                c += 1
-                r = rec.resource
-                label = "Video" if kind == "video" else "Okuma"
-                items.append(Item(f"C{c}", f"{label}: {r.title}", step=sid, resource_id=r.id))
+            chosen = [rec.resource for rec in recs.get(sid, {}).get(kind, [])]
+            if not chosen:
+                continue
+            c += 1
+            label = "Videolar" if kind == "video" else "Okumalar"
+            items.append(Item(f"C{c}", f"Adım {sid} {label.lower()}: "
+                              + " · ".join(r.title for r in chosen),
+                              step=sid, resources=tuple(r.id for r in chosen)))
     for prefix, texts in (("D", _D), ("E", _E), ("F", _F), ("G", _G)):
         items.extend(Item(f"{prefix}{i}", t) for i, t in enumerate(texts, 1))
     return items
@@ -193,7 +174,7 @@ def write_template(path: Path, items: list[Item], experts: int = 3) -> Path:
     w = csv.writer(buf, delimiter=";", lineterminator="\n")
     w.writerow([*META, *(f"Uzman {i}" for i in range(1, experts + 1))])
     for it in items:
-        w.writerow([it.id, SECTIONS[it.section], it.step or "", it.resource_id or "", it.text,
+        w.writerow([it.id, SECTIONS[it.section], it.step or "", " ".join(it.resources), it.text,
                     *([""] * experts)])
     path.write_text(buf.getvalue(), encoding="utf-8-sig")
     return path
