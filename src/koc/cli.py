@@ -132,6 +132,44 @@ def _cmd_popularity(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_kgi_template(args: argparse.Namespace) -> int:
+    from koc.eval.kgi import form_items, write_template
+    from koc.resources import load_catalog
+
+    lmap = load_map(args.map, maps_dir=args.maps_dir)
+    items = form_items(lmap, load_catalog(lmap.id))
+    if args.out.exists() and not args.force:
+        print(f"Hata: {args.out} zaten var; üzerine yazmak için --force kullanın", file=sys.stderr)
+        return 1
+    write_template(args.out, items, args.experts)
+    print(f"{len(items)} maddelik şablon yazıldı ({args.experts} uzman sütunu): {args.out}")
+    print("Her uzmanın puanını (4, 3, 2 ya da 1) kendi sütununa girin.")
+    return 0
+
+
+def _cmd_kgi_report(args: argparse.Namespace) -> int:
+    from koc.eval.kgi import ResponseFormatError, fmt, load_report, render_markdown
+
+    try:
+        report = load_report(args.file, args.threshold)
+    except FileNotFoundError:
+        print(f"Hata: dosya bulunamadı: {args.file}", file=sys.stderr)
+        return 2
+    except (ResponseFormatError, ValueError) as e:
+        print(f"Hata: {e}", file=sys.stderr)
+        return 1
+    text = render_markdown(report)
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text, encoding="utf-8")
+        print(f"Rapor yazıldı: {args.out}")
+        print(f"Genel KGİ: {fmt(report.overall_kgi)} · düzeltilecek madde: "
+              f"{len(report.to_revise)} / {len(report.items)}")
+    else:
+        print(text)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="koc", description="Dijital Eğitim Koçu")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -172,6 +210,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_pop.add_argument("--map", default="black_holes", help="harita kimliği")
     p_pop.add_argument("--refresh", action="store_true", help="önbelleği yok say")
     p_pop.set_defaults(func=_cmd_popularity)
+
+    p_kgi = sub.add_parser("kgi", help="Uzman görüşü: Davis tekniğiyle kapsam geçerlik indeksi")
+    kgi_sub = p_kgi.add_subparsers(dest="kgi_command", required=True)
+    p_tpl = kgi_sub.add_parser("template", help="Uzman puanları için boş CSV şablonu üret")
+    p_tpl.add_argument("--map", default="black_holes", help="harita adı")
+    p_tpl.add_argument("--maps-dir", type=Path, default=None, help=argparse.SUPPRESS)
+    p_tpl.add_argument("--experts", type=int, default=3, help="uzman sayısı (varsayılan: 3)")
+    p_tpl.add_argument("--out", type=Path, default=Path("data/gold/uzman_yanitlari.csv"),
+                       help="çıktı dosyası (varsayılan: data/gold/uzman_yanitlari.csv)")
+    p_tpl.add_argument("--force", action="store_true", help="var olan dosyanın üzerine yaz")
+    p_tpl.set_defaults(func=_cmd_kgi_template)
+    p_rep = kgi_sub.add_parser("report", help="Doldurulmuş CSV'den KGİ raporu üret")
+    p_rep.add_argument("file", type=Path, help="uzman puanlarının olduğu CSV")
+    p_rep.add_argument("--threshold", type=float, default=0.80,
+                       help="madde KGİ eşiği (varsayılan: 0.80, Davis 1992)")
+    p_rep.add_argument("--out", type=Path, default=None,
+                       help="raporu Markdown dosyasına yaz (verilmezse ekrana yazar)")
+    p_rep.set_defaults(func=_cmd_kgi_report)
     return parser
 
 

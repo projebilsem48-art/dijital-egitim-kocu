@@ -1,1 +1,1 @@
-"""Evaluation: nDCG@k, P@k, Cohen's kappa, link checker (task 6)."""
+"""Evaluation: content validity index of the expert form (kgi), nDCG@k, P@k, Cohen's kappa, link checker."""

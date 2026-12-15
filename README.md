@@ -16,6 +16,8 @@ uv run koc order --map black_holes      # haritayı doğrula, topolojik sırayı
 uv run koc site --map black_holes       # _site/index.html üret
 uv run koc recommend --step 3 --why     # adım 3 için 3 video + 3 yazılı kaynak, sinyal dökümüyle
 uv run koc popularity                   # yazılı kaynakların atıf verisini OpenAlex'ten güncelle (ağ gerekir)
+uv run koc kgi template                 # uzman puanları için boş CSV şablonu (Davis tekniği)
+uv run koc kgi report data/gold/uzman_yanitlari.csv   # kapsam geçerlik indeksi (KGİ) raporu
 ```
 
 ## GitHub Pages
@@ -51,3 +53,30 @@ Her adım için 3 video ve 3 yazılı kaynak `data/resources/black_holes.yaml` a
   Popülerlik, OpenAlex atıf sayısının yayın yılına göre yüzdeliğidir (`data/resources/black_holes.popularity.json`).
 - 14-15 yaş adımlarında ileri düzey araştırma makaleleri önerilmez; aynı yayıncıdan gelen öneriler indirimli puanlanır.
 - Her öneri sitede "Neden bu kaynak?" altında sinyal dökümünü gösterir.
+
+## Uzman görüşü (Davis tekniği)
+
+Uzman görüş formu her maddeyi dört düzeyli Davis ölçeğiyle puanlatır: 4 Uygun, 3 Hafifçe gözden geçirilmeli,
+2 Ciddi olarak gözden geçirilmeli, 1 Uygun değil. Formda 98 madde vardır: B harita, C önerilen kaynaklar,
+D Türkçe altyazı, E etik, F kullanılabilirlik, G genel değerlendirme.
+
+1. Boş şablon `data/gold/uzman_yanitlari.csv` dosyasındadır. Excel'de doğrudan açılır (`;` ayraçlı, UTF-8).
+   Yeniden üretmek için `uv run koc kgi template --experts 3 --force` komutunu kullanın.
+2. Her uzmanın kâğıt ya da çevrim içi formundaki puanları kendi sütununa (`Uzman 1`, `Uzman 2`, ...) girilir.
+   Dosyaya uzman adı yazılmaz.
+3. Raporu üretmek için:
+
+   ```bash
+   uv run koc kgi report data/gold/uzman_yanitlari.csv --out docs/kgi_raporu.md
+   ```
+
+Madde KGİ = 4 ya da 3 veren uzman sayısı / puanlayan uzman sayısı. 0,80 ve üstündeki madde korunur, altındaki
+madde düzeltilir ya da çıkarılır (Davis, 1992). Bölüm KGİ'si madde KGİ'lerinin ortalamasıdır. 3 uzmanla
+çalışılırsa bir maddenin geçerli sayılması için üç uzmanın da 4 ya da 3 vermesi gerekir.
+
+C maddeleri adım ve kaynak kimliğini taşır; bu puanlar daha sonra nDCG@3 değerlendirmesinde altın küme olarak
+kullanılabilir. C numaraları o anki önerilerden üretilir. Öneriler değişirse şablon ile formdaki C tablosu
+birlikte yenilenmelidir.
+
+Davis, L. L. (1992). Instrument review: Getting the most from a panel of experts. *Applied Nursing Research,
+5*(4), 194-197. https://doi.org/10.1016/S0897-1897(05)80008-4
