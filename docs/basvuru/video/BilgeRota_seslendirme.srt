@@ -1,0 +1,55 @@
+1
+00:00:00,300 --> 00:00:07,800
+ONUR: Kara delikleri öğrenmek istedim. Bir saat sonra elimde kırk video, üç reklam ve hiç cevap yoktu.
+
+2
+00:00:08,000 --> 00:00:12,400
+ÖMER: Platformlar içeriği öğretici olduğu için değil, popüler olduğu için öne çıkarıyor.
+
+3
+00:00:12,500 --> 00:00:14,400
+İyi kaynakların çoğu İngilizce.
+
+4
+00:00:14,500 --> 00:00:17,800
+Özel ders de herkesin imkânı değil.
+
+5
+00:00:18,300 --> 00:00:22,800
+BORA: Biz de BilgeRota'yı geliştirdik.
+
+6
+00:00:23,000 --> 00:00:26,500
+BORA: BilgeRota önce seviyeni belirliyor.
+
+7
+00:00:26,600 --> 00:00:30,500
+Sonra MEB programına dayanan, uzman görüşüyle doğrulanan bir öğrenme rotası çiziyor.
+
+8
+00:00:30,600 --> 00:00:36,500
+Her adımda NASA ve TÜBİTAK gibi güvenilir kaynaklardan üç video ve üç okuma öneriyor.
+
+9
+00:00:36,600 --> 00:00:39,900
+Yabancı videolar Türkçe altyazılı.
+
+10
+00:00:40,100 --> 00:00:44,300
+ÖMER: Reklam yok, sonsuz akış yok, verin kendi cihazında.
+
+11
+00:00:44,500 --> 00:00:49,900
+Yapay zekâ seni ekranda tutmak için değil, öğrenmeni kısaltmak için çalışacak. Son sözü ise uzmanlar söylüyor.
+
+12
+00:00:50,100 --> 00:00:53,500
+ONUR: Ücretsiz, Türkçe ve herkes için.
+
+13
+00:00:53,600 --> 00:00:56,800
+Çünkü nitelikli öğrenme bir ayrıcalık değil, bir hak olmalı.
+
+14
+00:00:57,000 --> 00:00:59,800
+BilgeRota: doğru sırayla, güvenilir kaynakla öğren.
